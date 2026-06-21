@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIP001 - Interactive Resume Builder Layer</title>
+    <script>
+        // Security Check: Guard rail blocking view access if user session isn't true
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Action Trigger for Generation Simulation
+        function compileResumeData(event) {
+            event.preventDefault();
+            alert("Parsing data matrix... Profile compiled into clean tracking algorithm standards successfully!");
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Dynamic Profile Engine & Resume Builder</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="resume.html"><font color="#3b82f6" face="Arial"><b>Resume Builder</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="10" cellspacing="0" border="0">
+            <tr>
+                <td width="45%" valign="top">
+                    <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                        <tr bgcolor="#f8fafc">
+                            <td>
+                                <h3><font color="#0f172a" face="Arial">Profile Schema Input Parameters</font></h3>
+                                <font face="Arial" size="1" color="#64748b">Populate the target modules to restructure text data profiles into tracking algorithm layouts.</font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <form onsubmit="compileResumeData(event)">
+                                    <table width="100%" cellpadding="6" cellspacing="0" border="0">
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Target Professional Title:</font></b></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="text" size="45" value="Associate Software Engineer / Application Architect" style="width:98%; padding:5px;"></td>
+                                        </tr>
+                                        <tr><td><br></td></tr>
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Core Technological Stacks (Comma Separated):</font></b></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="text" size="45" value="Java 8, Android SDK, SQLite, Firebase, Git" style="width:98%; padding:5px;"></td>
+                                        </tr>
+                                        <tr><td><br></td></tr>
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Primary Engineering Project Abstract:</font></b></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <textarea rows="4" style="width:98%; padding:5px;">Smart Expense Manager: Real-time transactional tracking system utilizing an asynchronous Firebase architecture, structured SQLite backends, and modular Java layouts to track performance indices securely.</textarea>
+                                            </td>
+                                        </tr>
+                                        <tr><td><br></td></tr>
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Academic Background Indices:</font></b></td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="text" size="45" value="B.Tech Information Technology - CGPA: 8.5/10.0" style="width:98%; padding:5px;"></td>
+                                        </tr>
+                                        <tr><td><br></td></tr>
+                                        <tr>
+                                            <td align="center">
+                                                <input type="submit" value="🔄 Parse & Refresh Live Output Blueprint" style="padding: 12px 20px; background-color: #3b82f6; color: white; border: none; font-weight: bold; width: 100%; cursor: pointer;">
+                                                <br><br>
+                                                <input type="button" value="📥 Export Standard Corporate PDF Format" onclick="alert('Export system pipeline running... Format mapping confirmed.')" style="padding: 10px 20px; background-color: #10b981; color: white; border: none; font-weight: bold; width: 100%; cursor: pointer;">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+
+                <td width="55%" valign="top" style="padding-left: 15px;">
+                    <table width="100%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="2" bordercolor="#0f172a">
+                        <tr>
+                            <td>
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                        <td>
+                                            <h2><font color="#0f172a" face="Arial" size="5">KRISHNA PRIYA</font></h2>
+                                            <h4><font color="#475569" face="Arial">Associate Software Engineer / Application Architect</font></h4>
+                                        </td>
+                                        <td align="right" valign="top">
+                                            <font face="Arial" size="2" color="#475569">
+                                                support@smartinterview.com<br>
+                                                +91 9876543210<br>
+                                                Coimbatore, TN, India
+                                            </font>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <hr color="#0f172a" size="2">
+                                <br>
+
+                                <h4><font color="#1e3a8a" face="Arial">I. REPOSITORIES & TECHNOLOGICAL EXPERTISE</font></h4>
+                                <table width="100%" cellpadding="6" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#e2e8f0">
+                                    <tr>
+                                        <td><font face="Courier New" size="2"><b>Languages & Platforms:</b> Java 8, SQL, Logic Programming, Android SDK</font></td>
+                                    </tr>
+                                    <tr>
+                                        <td><font face="Courier New" size="2"><b>Database Infrastructures:</b> SQLite, Firebase Cloud System Engines, Core Data Mappings</font></td>
+                                    </tr>
+                                </table>
+                                <br>
+
+                                <h4><font color="#1e3a8a" face="Arial">II. ACADEMIC GOVERNANCE TRACK RECORD</font></h4>
+                                <table width="100%" cellpadding="4" cellspacing="0" border="0">
+                                    <tr>
+                                        <td><b><font face="Arial" size="2">Bachelor of Technology — Information Technology</font></b></td>
+                                        <td align="right"><font face="Arial" size="2"><b>2024 - 2027</b></font></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"><font face="Arial" size="2" color="#475569">Cumulative Grading Index Matrix Score: <b>8.5 CGPA</b> Passed System Parameters</font></td>
+                                    </tr>
+                                </table>
+                                <br>
+
+                                <h4><font color="#1e3a8a" face="Arial">III. TECHNICAL ARCHITECTURES & PROJECTS</font></h4>
+                                <ul type="disc">
+                                    <li>
+                                        <b><font face="Arial" size="2" color="#0f172a">Smart Expense Manager Application Tier</font></b><br>
+                                        <font face="Arial" size="2" color="#475569">Built an end-to-end transaction manager app using Java 8 with modular SQLite DB helper matrices and push notification capabilities via Firebase structures.</font>
+                                    </li><br>
+                                    <li>
+                                        <b><font face="Arial" size="2" color="#0f172a">Library Registration Modules Stack</font></b><br>
+                                        <font face="Arial" size="2" color="#475569">Engineered search, registration, and user session tracking logic within isolated local data scopes with clean data input checking rules.</font>
+                                    </li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <form action="index.html" method="get">
+                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                    </form>
+                    <br>
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Profile Export Services</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Parser pipeline tracked and managed under token identity <b>Krishna Priya (23ITXXX)</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>

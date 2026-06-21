@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Interview Preparation Portal - Enterprise Dashboard</title>
+    <script>
+        // Security Check: If the user is not logged in, redirect them immediately to the login screen
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Logout Action: Clears authentication status and pushes back to login script
+        function handleLogout() {
+            sessionStorage.removeItem("userLoggedIn");
+            window.location.href = "login.html";
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Practice • Prepare • Perform</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial"><b>Home</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial"><b>Dashboard</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="mock.html"><font color="#ffffff" face="Arial"><b>Mock Interviews</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="aptitude.html"><font color="#ffffff" face="Arial"><b>Aptitude Tests</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="coding.html"><font color="#ffffff" face="Arial"><b>Coding Practice</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="resume.html"><font color="#ffffff" face="Arial"><b>Resume Builder</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="reports.html"><font color="#ffffff" face="Arial"><b>Reports</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial"><b>About</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#ffffff" face="Arial"><b>Contact</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="javascript:void(0);" onclick="handleLogout()"><font color="#ef4444" face="Arial"><b>Logout</b></font></a>
+                </td>
+                <td width="5%" align="right" valign="middle">
+                    <table bgcolor="#ef4444" cellpadding="6" cellspacing="0" border="0">
+                        <tr>
+                            <td align="center">
+                                <a href="#"><b><font color="white" face="Arial" size="2">🔔 75 ALERTS</font></b></a>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td colspan="3" align="center" bgcolor="#f8fafc">
+                    <h2><font color="#1e3a8a" face="Arial">Transforming Aspirants into Interview Champions</font></h2>
+                    <p><font face="Arial" color="#334155">A unified ecosystem for interactive technical preparation, dynamic evaluation metrics, and professional workspace mapping.</font></p>
+                </td>
+            </tr>
+            <tr>
+                <td width="33%" valign="top">
+                    <h3><font color="#0f172a" face="Arial">About The Platform</font></h3>
+                    <p><font face="Arial" size="2" color="#475569">The Smart Interview Preparation Portal helps students prepare for technical, HR, aptitude, and coding interviews through structured learning frameworks.</font></p>
+                </td>
+                <td width="33%" valign="top">
+                    <h3><font color="#0f172a" face="Arial">Our Future Direction (Vision)</font></h3>
+                    <p><font face="Arial" size="2" color="#475569">To develop confident, globally competitive, adaptive, and industry-ready engineering professionals capable of managing production systems instantly.</font></p>
+                </td>
+                <td width="34%" valign="top">
+                    <h3><font color="#0f172a" face="Arial">Our Commitment (Mission)</font></h3>
+                    <p><font face="Arial" size="2" color="#475569">To deliver high-availability simulated workflows, expert tracking criteria, and contextual assessment paths to empower technical engineering tracks.</font></p>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3">
+                    <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#fff1f2" border="0">
+                        <tr>
+                            <td width="12%">
+                                <b><font color="#e11d48" face="Arial" size="2">🔥 SYSTEM UPDATES:</font></b>
+                            </td>
+                            <td>
+                                <marquee behavior="scroll" direction="left" scrollamount="6">
+                                    <font face="Arial" size="2" color="#9f1239"><b>[NEW DEPLOYMENT]:</b> AI Behavioral Feedback Engine v2.4 initialized • <b>[UPDATED]:</b> Top-tier fintech coding sets updated for July 2026 cycles • <b>[ALERTS]:</b> Standardizing corporate structural mock slots now open for registered tiers.</font>
+                                </marquee>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Analytics Workspace</font></h2>
+                    
+                    <table width="100%" cellpadding="15" cellspacing="15" border="0">
+                        <tr>
+                            <td width="25%" bgcolor="#eff6ff" align="center">
+                                <p><b><font color="#1e40af" face="Arial" size="2">TOTAL REGISTERED USERS</font></b></p>
+                                <h1><font color="#1e3a8a" face="Arial">5,000</font></h1>
+                                <p><font color="#16a34a" face="Arial" size="1"><b>▲ 12% New Onboardings</b></font></p>
+                            </td>
+                            <td width="25%" bgcolor="#f0fdf4" align="center">
+                                <p><b><font color="#166534" face="Arial" size="2">ACTIVE LIVE USERS</font></b></p>
+                                <h1><font color="#14532d" face="Arial">3,200</font></h1>
+                                <p><font color="#15803d" face="Arial" size="1"><b>64% Active Run Rate</b></font></p>
+                            </td>
+                            <td width="25%" bgcolor="#fffbeb" align="center">
+                                <p><b><font color="#92400e" face="Arial" size="2">REVENUE GENERATED</font></b></p>
+                                <h1><font color="#78350f" face="Arial">₹2,50,000</font></h1>
+                                <p><font color="#b45309" face="Arial" size="1"><b>▲ Q2 Milestones Secured</b></font></p>
+                            </td>
+                            <td width="25%" bgcolor="#faf5ff" align="center">
+                                <p><b><font color="#6b21a8" face="Arial" size="2">SECURE TRANSACTIONS</font></b></p>
+                                <h1><font color="#581c87" face="Arial">12,000</font></h1>
+                                <p><font color="#7e22ce" face="Arial" size="1"><b>Gateway Verification Pass</b></font></p>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <br>
+                    
+                    <table align="center" width="40%" cellpadding="15" cellspacing="0" bgcolor="#fef2f2" border="1" bordercolor="#fca5a5">
+                        <tr>
+                            <td align="center">
+                                <p><b><font color="#991b1b" face="Arial" size="2">⚠️ CRITICAL PENDING EVALUATIONS</font></b></p>
+                                <h1><font color="#7f1d1d" face="Arial" size="5">18</font></h1>
+                                <p><font color="#b91c1c" face="Arial" size="2">Code Reviews & Interview Evaluations Flagged</font></p>
+                            </td>
+                        </tr>
+                    </table>
+
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" width="50%">
+                    <h3><font color="#ffffff" face="Arial">Access Corporate Application Channels</font></h3>
+                    <p><font color="#94a3b8" face="Arial" size="2">Onboard your academic records into the placement intelligence grid today.</font></p>
+                    <form action="register.html" method="get">
+                        <input type="submit" value="Launch Interactive Registration Form" style="padding: 12px 25px; font-weight: bold; background-color: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    </form>
+                </td>
+                <td align="center" width="50%" bgcolor="#1e293b">
+                    <h3><font color="#3b82f6" face="Arial">Detailed Corporate Roadmaps</font></h3>
+                    <p><font color="#94a3b8" face="Arial" size="2">Analyze system roadmaps, preparation pathways, and tier-1 interview criteria.</font></p>
+                    <form action="roadmap.html" method="get">
+                        <input type="submit" value="Explore In-Depth Success Roadmap" style="padding: 12px 25px; font-weight: bold; background-color: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td width="50%" valign="top">
+                    <h3><font color="#1e3a8a" face="Arial">Core Integration Components</font></h3>
+                    <hr color="#e2e8f0">
+                    <ul type="square">
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Technical Matrix Modules:</font></b>
+                            <font face="Arial" size="2" color="#475569">Targeted preparation criteria matching complex application engineering stacks.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">HR Behavioral Diagnostics:</font></b>
+                            <font face="Arial" size="2" color="#475569">Simulated interpersonal behavioral flows evaluating student soft-skill baselines.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Quantitative Aptitude Vectors:</font></b>
+                            <font face="Arial" size="2" color="#475569">Mathematical matrices, statistical logic paths, and critical runtime analysis.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Algorithmic Coding Environment:</font></b>
+                            <font face="Arial" size="2" color="#475569">Realtime execution terminals validating complex algorithmic structural logic.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Dynamic Markdown Resume Engines:</font></b>
+                            <font face="Arial" size="2" color="#475569">Structured data parsers transforming student histories into clean profiles.</font>
+                        </li>
+                    </ul>
+                </td>
+                
+                <td width="50%" valign="top" bgcolor="#f8fafc">
+                    <h3><font color="#1e3a8a" face="Arial">Strategic Portal Services Execution</font></h3>
+                    <hr color="#e2e8f0">
+                    <ol>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Identity Governance Integration:</font></b>
+                            <font face="Arial" size="2" color="#475569">Establishing verified corporate and academic student records.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Baseline Skill Indexing Assessments:</font></b>
+                            <font face="Arial" size="2" color="#475569">Initial algorithmic screening mapping technical weaknesses.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Interactive Technical Sandbox Practices:</font></b>
+                            <font face="Arial" size="2" color="#475569">Iterative scenario challenges mimicking modern systems environments.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Full Lifecycle Virtual Mock Simulations:</font></b>
+                            <font face="Arial" size="2" color="#475569">Simulated panel assessments analyzing core tech performance metrics.</font>
+                        </li><br>
+                        <li>
+                            <b><font face="Arial" color="#0f172a">Analytical Performance Metric Generation:</font></b>
+                            <font face="Arial" size="2" color="#475569">Exportable dashboard tracking data ready for administrative overview.</font>
+                        </li>
+                    </ol>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Student Identity Hub</font></h2>
+                    
+                    <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#f8fafc" border="0">
+                        <tr>
+                            <td width="20%" align="center" valign="middle" bgcolor="#e2e8f0">
+                                <br>
+                                <font size="7">👤</font>
+                                <br><br>
+                                <table bgcolor="#10b981" cellpadding="4" cellspacing="0">
+                                    <tr><td><b><font color="white" face="Arial" size="1">PROFILE VERIFIED</font></b></td></tr>
+                                </table>
+                            </td>
+                            <td width="80%" valign="top">
+                                <table width="100%" cellpadding="6" cellspacing="0" border="0">
+                                    <tr>
+                                        <td><font color="#64748b" face="Arial" size="2">FULL STUDENT NAME</font><br><b><font size="4" face="Arial" color="#0f172a">Krishna Priya</font></b></td>
+                                        <td><font color="#64748b" face="Arial" size="2">ACADEMIC DEPARTMENT</font><br><b><font size="3" face="Arial" color="#0f172a">Information Technology</font></b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"><hr color="#cbd5e1"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><font color="#64748b" face="Arial" size="2">CURRENT BATCH YEAR</font><br><font face="Arial" size="2">III Year (2024 - 2027)</font></td>
+                                        <td><font color="#64748b" face="Arial" size="2">SKILL PROGRESSION CAPABILITY</font><br><font face="Arial" size="2">Intermediate Engineering Track</font></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2"><br>
+                                            <font color="#64748b" face="Arial" size="2">PLACEMENT READINESS INDEX SCORE</font>
+                                            <table width="100%" bgcolor="#e2e8f0" cellspacing="0" cellpadding="0" border="0">
+                                                <tr>
+                                                    <td width="85%" bgcolor="#3b82f6" align="center" height="20">
+                                                        <b><font color="white" face="Arial" size="1">85% READINESS SYSTEM CRITERIA PASSED</font></b>
+                                                    </td>
+                                                    <td width="15%" bgcolor="#e2e8f0"></td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Telemetry Trackers & Activity Metrics</font></h2>
+                    
+                    <table width="100%" cellpadding="15" cellspacing="0" border="0">
+                        <tr>
+                            <td width="40%" valign="top" bgcolor="#f8fafc">
+                                <h3><font color="#0f172a" face="Arial">Daily Goal Tracker</font></h3>
+                                <hr color="#cbd5e1">
+                                <table width="100%" cellpadding="6" cellspacing="0" border="0">
+                                    <tr><td width="10%">✅</td><td><font face="Arial" size="2"><b>Quantitative Aptitude</b> (2 Hours Scheduled)</font></td></tr>
+                                    <tr><td>✅</td><td><font face="Arial" size="2"><b>Data Structure Coding</b> (3 Hours Scheduled)</font></td></tr>
+                                    <tr><td>✅</td><td><font face="Arial" size="2"><b>Resume Parsing Optimization</b> (1 Hour Scheduled)</font></td></tr>
+                                    <tr><td>⬜</td><td><font face="Arial" size="2"><b>AI Mock Interview Simulation</b> (1.5 Hours Scheduled)</font></td></tr>
+                                </table>
+                            </td>
+                            
+                            <td width="60%" valign="top" style="padding-left: 30px;">
+                                <h3><font color="#0f172a" face="Arial">Weekly Preparation Time Allocation Graph (Hours Spent)</font></h3>
+                                <table width="100%" cellpadding="4" cellspacing="2" border="0" valign="bottom">
+                                    <tr valign="bottom">
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#3b82f6" height="80" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">4h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Mon</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#3b82f6" height="120" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">6h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Tue</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#10b981" height="160" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">8h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Wed</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#3b82f6" height="100" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">5h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Thu</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#f59e0b" height="40" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">2h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Fri</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#10b981" height="180" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">9h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Sat</font>
+                                        </td>
+                                        <td align="center" width="14%">
+                                            <table width="30" bgcolor="#ef4444" height="20" cellpadding="0" cellspacing="0"><tr><td align="center" valign="top"><b><font color="white" size="1">1h</font></b></td></tr></table>
+                                            <font face="Arial" size="1">Sun</font>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td width="50%" valign="top">
+                    <h3><font color="#1e3a8a" face="Arial">Corporate Success Framework Tips</font></h3>
+                    <hr color="#cbd5e1">
+                    <ul>
+                        <li><b>Target Enterprise Architectures:</b> Research real-world production configurations of modern target companies before interviewing.</li><br>
+                        <li><b>Optimize Articulation Patterns:</b> Practice explicit communication protocols during structural technical mock phases.</li><br>
+                        <li><b>Master Core System Paradigms:</b> Maintain deep system understanding of multi-threaded logic, algorithms, and data layouts.</li>
+                    </ul>
+                </td>
+                <td width="50%" valign="top" bgcolor="#f8fafc">
+                    <h3><font color="#1e3a8a" face="Arial">Active Placement Milestones Preview</font></h3>
+                    <hr color="#cbd5e1">
+                    <ol>
+                        <li>Establish verified operational profiles across security verification grids.</li><br>
+                        <li>Complete diagnostic code-complexity evaluation testing sets.</li><br>
+                        <li>Engage weekly in core scenario mock assessment panels.</li>
+                    </ol>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Available Application Modules</font></h2>
+                    
+                    <table width="100%" cellpadding="10" cellspacing="10" border="0">
+                        <tr>
+                            <td width="50%" bgcolor="#f8fafc" style="border: 1px solid #cbd5e1; padding: 15px;">
+                                <h4><font color="#1e3a8a" face="Arial">SIP001 • Interactive Resume Builder</font></h4>
+                                <p><font face="Arial" size="2" color="#475569">Parse text profiles into fully optimized corporate structural layouts matching tracking algorithm standards smoothly.</font></p>
+                            </td>
+                            <td width="50%" bgcolor="#f8fafc" style="border: 1px solid #cbd5e1; padding: 15px;">
+                                <h4><font color="#1e3a8a" face="Arial">SIP002 • HR Simulation Framework</font></h4>
+                                <p><font face="Arial" size="2" color="#475569">Behavioral simulation sets scoring communication benchmarks and confidence variables across diverse standard matrices.</font></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="50%" bgcolor="#f8fafc" style="border: 1px solid #cbd5e1; padding: 15px;">
+                                <h4><font color="#1e3a8a" face="Arial">SIP003 • Deep Technical Verification</font></h4>
+                                <p><font face="Arial" size="2" color="#475569">Evaluation matrices targeting system design, networking topologies, query profiling, and engineering scenarios.</font></p>
+                            </td>
+                            <td width="50%" bgcolor="#f8fafc" style="border: 1px solid #cbd5e1; padding: 15px;">
+                                <h4><font color="#1e3a8a" face="Arial">SIP004 • Algorithmic Code Terminals</font></h4>
+                                <p><font face="Arial" size="2" color="#475569">Live compiler simulation layers running complex validation script checks against custom variable testing sets.</font></p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Live Enterprise Placement Drives</font></h2>
+                    
+                    <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#cbd5e1">
+                        <tr bgcolor="#0f172a">
+                            <th><font color="white" face="Arial" size="2">Target Enterprise</font></th>
+                            <th><font color="white" face="Arial" size="2">Operational Role</font></th>
+                            <th><font color="white" face="Arial" size="2">Scheduled Matrix Date</font></th>
+                            <th><font color="white" face="Arial" size="2">Action Gateway</font></th>
+                        </tr>
+                        <tr>
+                            <td><b><font face="Arial">Tata Consultancy Services (TCS)</font></b></td>
+                            <td><font face="Arial" size="2">Systems Engineer Track</font></td>
+                            <td><font face="Arial" size="2" color="#b45309">20-Jul-2026</font></td>
+                            <td align="center">
+                                <form action="drive-details.html" method="get">
+                                    <input type="submit" value="View Complete Drive Parameters" style="padding: 5px 10px; font-size: 11px; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                                </form>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><b><font face="Arial">Infosys Technologies</font></b></td>
+                            <td><font face="Arial" size="2">Associate Systems Engineering Core</font></td>
+                            <td><font face="Arial" size="2" color="#b45309">22-Jul-2026</font></td>
+                            <td align="center">
+                                <form action="drive-details.html" method="get">
+                                    <input type="submit" value="View Complete Drive Parameters" style="padding: 5px 10px; font-size: 11px; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                                </form>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><b><font face="Arial">Zoho Corporation</font></b></td>
+                            <td><font face="Arial" size="2">Core Enterprise Application Developer</font></td>
+                            <td><font face="Arial" size="2" color="#b45309">30-Jul-2026</font></td>
+                            <td align="center">
+                                <form action="drive-details.html" method="get">
+                                    <input type="submit" value="View Complete Drive Parameters" style="padding: 5px 10px; font-size: 11px; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td>
+                    <h2><font color="#1e3a8a" face="Arial">Connect With Us</font></h2>
+                    <br>
+                    <table width="100%" cellpadding="10" cellspacing="0" border="0">
+                        <tr>
+                            <td width="33%" align="left" valign="top">
+                                <b><font face="Arial" size="2">Email Infrastructure Gateway:</font></b><br>
+                                <a href="mailto:support@smartinterview.com"><font face="Arial" size="2" color="#3b82f6">support@smartinterview.com</font></a>
+                            </td>
+                            <td width="34%" align="center" valign="top">
+                                <b><font face="Arial" size="2">Corporate Office Address Code:</font></b><br>
+                                <font face="Arial" size="2" color="#475569">Building Tech-7, Silicon Run Enclave</font>
+                            </td>
+                            <td width="33%" align="right" valign="top">
+                                <a href="#"><font face="Arial" size="2" color="#1e3a8a"><b>LinkedIn Network Directory ↗</b></font></a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="33%" align="left" valign="top">
+                                <b><font face="Arial" size="2">System Phone Telemetry Line:</font></b><br>
+                                <font face="Arial" size="2" color="#475569">+91 9876543210</font>
+                            </td>
+                            <td width="34%" align="center" valign="top">
+                                <font face="Arial" size="2" color="#475569">Block Grid Suite 404, Tech Park 641001</font>
+                            </td>
+                            <td width="33%" align="right" valign="top">
+                                <a href="#"><font face="Arial" size="2" color="#1e3a8a"><b>GitHub Engineering Repositories ↗</b></font></a>
+                            </td>
+                        </tr>
+
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Administrative Dashboard Environment</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Architecture designed and deployed by <b>Krishna Priya</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>

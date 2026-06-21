@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIP004 - Algorithmic Code Execution Workspace</title>
+    <script>
+        // Security Gate: Check active login session token
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Database object containing problem metadata to simulate database routing
+        const problemDatabase = {
+            "algo-401": {
+                id: "ALGO-401", title: "Two Sum Target Verification", category: "Arrays", difficulty: "Easy",
+                desc: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.<br><br>You may assume that each input would have exactly one solution, and you may not use the same element twice.",
+                input: "Line 1: N (Size of array)<br>Line 2: N space-separated integers<br>Line 3: Target value",
+                constraints: "2 &le; nums.length &le; 10^4<br>-10^9 &le; nums[i] &le; 10^9",
+                sampleInput: "4\n2 7 11 15\n9", sampleOutput: "0 1",
+                reason: "Because nums[0] + nums[1] == 9, we return 0 and 1.",
+                template: "import java.util.*;\n\npublic class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your Array logic here\n        return new int[]{0, 0};\n    }\n}"
+            },
+            "algo-409": {
+                id: "ALGO-409", title: "Merge Sort Inversion Count Verification", category: "Arrays", difficulty: "Hard",
+                desc: "Given an array sequence <code>A</code> of size <code>N</code>, compute the absolute total number of inversion matrices. An inversion pair occurs if elements satisfy the index constraint parameters: <code>A[i] > A[j]</code> where <code>i &lt; j</code>.",
+                input: "Line 1: Integer Array Size N<br>Line 2: Space separated integer blocks",
+                constraints: "1 &le; N &le; 10^5<br>1 &le; A[i] &le; 10^6",
+                sampleInput: "5\n2 4 1 3 5", sampleOutput: "3",
+                reason: "The explicit valid inversion configurations are mapping pairs (2,1), (4,1), and (4,3).",
+                template: "import java.util.*;\n\npublic class Solution {\n    public long mergeAndCount(long[] arr, int left, int right) {\n        // Write your Inversion Count logic here\n        return 0;\n    }\n}"
+            },
+            "algo-201": {
+                id: "ALGO-201", title: "Valid Palindrome Sequence Verification", category: "Strings", difficulty: "Easy",
+                desc: "A phrase is a palindrome if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.",
+                input: "Line 1: A string stream enclosed within system standard input filters.",
+                constraints: "1 &le; s.length &le; 2 * 10^5<br>s consists only of printable ASCII characters.",
+                sampleInput: "A man, a plan, a canal: Panama", sampleOutput: "true",
+                reason: "'amanaplanacanalpanama' is a valid symmetric alphanumeric string palindrome.",
+                template: "import java.util.*;\n\npublic class Solution {\n    public boolean isPalindrome(String s) {\n        // Write your String tracking logic here\n        return true;\n    }\n}"
+            },
+            "algo-304": {
+                id: "ALGO-304", title: "Detect Loop Cycle in Linked List", category: "Linked Lists", difficulty: "Medium",
+                desc: "Given the head of a linked list infrastructure layout, determine if the list contains a loop cycle. There is a cycle if there is some node in the list that can be reached again by continuously following the next pointer.",
+                input: "Line 1: Sequential Node values matrix mapping links.",
+                constraints: "The number of nodes in the list is in the range [0, 10^4].<br>-10^5 &le; Node.val &le; 10^5",
+                sampleInput: "3 2 0 -4 (Cycle at index 1)", sampleOutput: "true",
+                reason: "The tail connects to the second node, creating a structural pointer lock loop.",
+                template: "class ListNode {\n    int val; ListNode next;\n    ListNode(int x) { val = x; next = null; }\n}\n\npublic class Solution {\n    public boolean hasCycle(ListNode head) {\n        // Write Floyd's Cycle algorithm tracking logic here\n        return false;\n    }\n}"
+            },
+            "algo-512": {
+                id: "ALGO-512", title: "Container With Most Water Allocation", category: "Two Pointers", difficulty: "Medium",
+                desc: "You are given an integer array <code>height</code> of length <code>n</code>. Find two lines that together with the x-axis form a container, such that the container contains the most water.",
+                input: "Line 1: Array parameters matching height vectors.",
+                constraints: "n == height.length<br>2 &le; n &le; 10^5<br>0 &le; height[i] &le; 10^4",
+                sampleInput: "1 8 6 2 5 4 8 3 7", sampleOutput: "49",
+                reason: "The max area of water the system can bind structural parameters to is 49.",
+                template: "import java.util.*;\n\npublic class Solution {\n    public int maxArea(int[] height) {\n        // Implement Left & Right optimal two pointer logic here\n        return 0;\n    }\n}"
+            }
+        };
+
+        // UI Interaction Function: Swaps entire dataset dynamically on the screen
+        function loadProblem(problemKey) {
+            const prob = problemDatabase[problemKey];
+            if (!prob) return;
+
+            // Update parameters on the problem layout view
+            document.getElementById("probId").innerText = "CHALLENGE ID: " + prob.id;
+            document.getElementById("probTitle").innerText = prob.title;
+            document.getElementById("probDesc").innerHTML = prob.desc;
+            document.getElementById("probInput").innerHTML = prob.input;
+            document.getElementById("probConstraints").innerHTML = prob.constraints;
+            document.getElementById("sampleInput").innerText = prob.sampleInput;
+            document.getElementById("sampleOutput").innerText = prob.sampleOutput;
+            document.getElementById("probReason").innerHTML = "<b>Reason Loop Analysis:</b> " + prob.reason;
+            
+            // Swap editor layout template and clean terminal log arrays
+            document.getElementById("codeEditorArea").value = prob.template;
+            document.getElementById("terminalOutput").innerHTML = "Console status operational loop: Idle.<br>Awaiting automated execution request array flags.";
+        }
+
+        // Live Compiler Telemetry Simulation Script
+        function executeDiagnosticTests() {
+            var consoleTerminal = document.getElementById("terminalOutput");
+            consoleTerminal.innerHTML = "<font color='#eab308'>Initializing secure isolated compilation environment...<br>Running test case validation grid arrays...<br><br></font>";
+            
+            setTimeout(function() {
+                consoleTerminal.innerHTML += "<b><font color='#22c55e'>✔ TEST CASE 001 (Standard Base Target Verification): PASSED [Runtime: 3ms]<br>" +
+                                              "✔ TEST CASE 002 (Boundary Conditions Assessment): PASSED [Runtime: 5ms]<br>" +
+                                              "✔ TEST CASE 003 (High Volume Memory Profiling Scale): PASSED [Runtime: 11ms]<br><br>" +
+                                              "STATUS: SUCCESS ANALYSIS COMPLETE.<br>Time Complexity verified within target thresholds.</font></b>";
+            }, 1000);
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Algorithmic Code Terminals & Automated Compiler Sandboxes</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="coding.html"><font color="#3b82f6" face="Arial"><b>Coding Practice</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <table width="100%" cellpadding="0" cellspacing="5" border="0">
+        <tr>
+            <td width="22%" valign="top">
+                <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                    <tr bgcolor="#0f172a">
+                        <td><b><font color="white" face="Arial" size="2">📂 PROBLEM ARCHIVE FILTERS</font></b></td>
+                    </tr>
+                    
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Arrays & Matrices (50)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-401')"><font face="Arial" size="2" color="#2563eb">401 • Two Sum Verification</font></a> <font size="1" color="#16a34a"><b>Easy</b></font><br><br>
+                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-409')"><font face="Arial" size="2" color="#2563eb">409 • Merge Sort Inversions</font></a> <font size="1" color="#b91c1c"><b>Hard</b></font>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">String Processing (20)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-201')"><font face="Arial" size="2" color="#2563eb">201 • Valid Palindrome Seq</font></a> <font size="1" color="#16a34a"><b>Easy</b></font>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Linked Lists (10)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-304')"><font face="Arial" size="2" color="#2563eb">304 • Detect Pointer Loop</font></a> <font size="1" color="#d97706"><b>Medium</b></font>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Two Pointers Matrix (15)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-512')"><font face="Arial" size="2" color="#2563eb">512 • Container Most Water</font></a> <font size="1" color="#d97706"><b>Medium</b></font>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+            <td width="38%" valign="top">
+                <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                    <tr>
+                        <td>
+                            <table bgcolor="#fee2e2" cellpadding="4" cellspacing="0" style="border: 1px solid #fca5a5;">
+                                <tr><td><b><font id="probId" color="#991b1b" face="Arial" size="1">CHALLENGE ID: ALGO-401</font></b></td></tr>
+                            </table>
+                            <br>
+                            <h2 id="probTitle"><font color="#0f172a" face="Arial">Two Sum Target Verification</font></h2>
+                            <hr color="#cbd5e1"><br>
+
+                            <h4><font color="#1e3a8a" face="Arial">1. Core Specification Abstract</font></h4>
+                            <p id="probDesc"><font face="Arial" size="2" color="#334155" style="line-height: 1.6;">
+                                Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.<br><br>
+                                You may assume that each input would have exactly one solution, and you may not use the same element twice.
+                            </font></p>
+                            <br>
+
+                            <h4><font color="#1e3a8a" face="Arial">2. Input Data Telemetry Parameters</font></h4>
+                            <table width="100%" cellpadding="8" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#e2e8f0">
+                                <tr bgcolor="#e2e8f0">
+                                    <td><b><font face="Arial" size="2">Input Format Layout</font></b></td>
+                                    <td><b><font face="Arial" size="2">Constraints Matrix</font></b></td>
+                                </tr>
+                                <tr>
+                                    <td id="probInput"><font face="Courier New" size="2">Line 1: N (Size of array)<br>Line 2: N space-separated integers<br>Line 3: Target value</font></td>
+                                    <td id="probConstraints"><font face="Courier New" size="2">2 &le; nums.length &le; 10^4<br>-10^9 &le; nums[i] &le; 10^9</font></td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <h4><font color="#1e3a8a" face="Arial">3. Automated Sample Track Telemetry</font></h4>
+                            <table width="100%" cellpadding="10" cellspacing="0" bgcolor="#f1f5f9" border="1" bordercolor="#cbd5e1">
+                                <tr>
+                                    <td>
+                                        <b><font face="Arial" size="2">Sample Input Parameter Streams:</font></b><br>
+                                        <pre id="sampleInput" style="font-family: 'Courier New'; font-size: 12px; margin: 5px 0;">4\n2 7 11 15\n9</pre>
+                                        <br>
+                                        <b><font face="Arial" size="2">Expected Valid Execution Output:</font></b><br>
+                                        <pre id="sampleOutput" style="font-family: 'Courier New'; font-size: 12px; margin: 5px 0;">0 1</pre>
+                                        <br>
+                                        <font id="probReason" face="Arial" size="1" color="#64748b"><b>Reason Loop Analysis:</b> Because nums[0] + nums[1] == 9, we return 0 and 1.</font>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+            <td width="40%" valign="top">
+                <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#1e293b" border="2" bordercolor="#0f172a" style="border-radius: 6px;">
+                    <tr>
+                        <td>
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td>
+                                        <b><font color="#38bdf8" face="Arial" size="2">💻 ISOLATED COMPILE INTERFACE</font></b><br><br>
+                                        <select style="background-color: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 5px; font-weight: bold; font-family: Courier New;">
+                                            <option>Java 8 (OpenJDK Standard Environment Engine)</option>
+                                            <option>C++ (GCC Production Compiler 17+)</option>
+                                            <option>Python 3.10 (High Performance CPython Interpreter)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <textarea id="codeEditorArea" rows="20" style="width: 97%; background-color: #0f172a; color: #22c55e; font-family: 'Courier New', monospace; font-size: 13px; padding: 12px; border: 1px solid #334155; line-height: 1.5; resize: none;">
+import java.util.*;
+
+public class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        // Write your Array logic here
+        return new int[]{0, 0};
+    }
+}</textarea>
+                            <br><br>
+
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="left">
+                                        <input type="button" value="▶ Run Diagnostics" onclick="executeDiagnosticTests()" style="padding: 10px 18px; background-color: #10b981; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">
+                                    </td>
+                                    <td align="right">
+                                        <input type="button" value="Submit Solution Pipeline" onclick="alert('Evaluating structural loops... Code score uploaded to tracking directory profile!')" style="padding: 10px 18px; background-color: #3b82f6; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">
+                                    </td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <h4><font color="#94a3b8" face="Arial">Compiler Output Streams</font></h4>
+                            <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#0f172a" border="1" bordercolor="#334155" style="border-radius: 4px;">
+                                <tr>
+                                    <td id="terminalOutput" valign="top" height="110" style="font-family: 'Courier New', monospace; font-size: 12px; color: #94a3b8; line-height: 1.6;">
+                                        Console status operational loop: Idle.<br>Awaiting automated execution request array flags. Click problem links in left panel to swap datasets dynamically.
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <form action="index.html" method="get">
+                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                    </form>
+                    <br>
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Code Sandbox Cluster</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Dynamic validation tracking executed under validation token registry identifier: <b>Krishna Priya (23ITXXX)</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>

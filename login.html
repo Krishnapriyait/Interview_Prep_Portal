@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Authentication Gateway</title>
+    <script>
+        function handleLogin(event) {
+            event.preventDefault(); // Prevents the form from reloading the page
+            
+            // Set the login state token in browser session storage
+            sessionStorage.setItem("userLoggedIn", "true");
+            
+            // Redirect cleanly back to the dashboard index page
+            window.location.href = "index.html";
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <br><br><br><br>
+    <table align="center" width="40%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#0f172a">
+        <tr>
+            <td align="center">
+                <h2><font color="#0f172a" face="Arial">Portal Authentication Gateway</font></h2>
+                <p><font face="Arial" size="2" color="#475569">Please log in to access the Smart Interview Preparation Portal.</font></p>
+                <hr color="#e2e8f0"><br>
+                
+                <form onsubmit="handleLogin(event)">
+                    <table cellpadding="8" cellspacing="0" width="100%">
+                        <tr>
+                            <td width="30%"><b><font face="Arial" size="2">Username:</font></b></td>
+                            <td><input type="text" size="30" placeholder="Enter registration details..." required></td>
+                        </tr>
+                        <tr>
+                            <td><b><font face="Arial" size="2">Password:</font></b></td>
+                            <td><input type="password" size="30" placeholder="••••••••" required></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>
+                                <br>
+                                <input type="submit" value="Authenticate & Enter" style="padding: 10px 20px; background-color: #0f172a; color: white; border: none; font-weight: bold; cursor: pointer;">
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

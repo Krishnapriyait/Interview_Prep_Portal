@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIP002 - Quantitative & Logical Aptitude Test Grid</title>
+    <script>
+        // Security Gate: Check active login session token
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Complete Database containing structured topics and nested telemetry data
+        const aptitudeDatabase = {
+            "quant-01": {
+                topic: "Permutations & Probability Matrix",
+                id: "Q-701",
+                question: "In how many distinct ways can the letters of the word <b>'MATRIX'</b> be arranged such that the vowels always occupy the even positions dynamically?",
+                options: ["A) 12 arrangements", "B) 36 arrangements", "C) 144 arrangements", "D) 720 arrangements"],
+                correctIndex: 1, // B is correct
+                explanation: "The word MATRIX has 6 letters: Consonants = M, T, R, X (4), Vowels = A, I (2). Even positions available are 2nd, 4th, and 6th (3 positions). We can select and arrange 2 vowels in 3 even positions in 3P2 = 6 ways. The remaining 4 consonants can be arranged in the remaining 4 positions in 4! = 24 ways. Total arrangements = 6 &times; 24 = 36 ways."
+            },
+            "quant-02": {
+                topic: "Time, Speed & Relative Velocity",
+                id: "Q-705",
+                question: "Two execution pipes express data packets from stations A and B towards each other at 45 km/h and 54 km/h. When they cross, the second packet loop has traveled 36 km more than the first. Compute the total distance parameter between A and B.",
+                options: ["A) 324 km", "B) 396 km", "C) 420 km", "D) 198 km"],
+                correctIndex: 1, // B is correct
+                explanation: "Let the time taken to meet be 't' hours. Distance by Train 2 = 54t, Distance by Train 1 = 45t. Given: 54t - 45t = 36 &rArr; 9t = 36 &rArr; t = 4 hours. Total Distance = Sum of distances = 45(4) + 54(4) = 180 + 216 = 396 km."
+            },
+            "logic-01": {
+                topic: "Syllogisms & Analytical Logic",
+                id: "L-301",
+                question: "<b>Statements:</b> All Compilers are Interpreters. No Interpreter is an Assembler. Some Assemblers are Linkers.<br><b>Conclusions:</b> I. No Compiler is an Assembler. II. Some Linkers are Interpreters.",
+                options: ["A) Only conclusion I follows", "B) Only conclusion II follows", "C) Both I and II follow", "D) Neither I nor II follows"],
+                correctIndex: 0, // A is correct
+                explanation: "Since all Compilers are inside Interpreters, and no Interpreter can touch an Assembler, it is a logical certainty that no Compiler can ever be an Assembler. Conclusion I is strictly valid. There is no definite link between Linkers and Interpreters, so II does not follow."
+            },
+            "verbal-01": {
+                topic: "Contextual Idioms & Grammar Correction",
+                id: "V-201",
+                question: "Identify the correct alternative that structures the sentence framework optimally under standard corporate standards: 'The technical panel ________________ when the system kernel panicked during validation.'",
+                options: ["A) were caught on the hop", "B) was caught on the hop", "C) caught on hopping", "D) had been hopping around"],
+                correctIndex: 1, // B is correct
+                explanation: "'Caught on the hop' is a valid idiomatic expression meaning to be caught completely unprepared. Since 'technical panel' functions as a singular collective noun acting in unison here, it takes the singular past passive verb 'was caught'."
+            },
+            "di-01": {
+                topic: "Data Arrays & Telemetry Interpretations",
+                id: "D-901",
+                question: "If a tech sector allocates corporate budgets across R&D (35%), Infrastructure (25%), Placement Pools (20%), and Support Desks (20%), what is the exact central degree angle required to plot the R&D metric inside a circular pie matrix chart?",
+                options: ["A) 90 degrees", "B) 120 degrees", "C) 126 degrees", "D) 144 degrees"],
+                correctIndex: 2, // C is correct
+                explanation: "A complete circle represents 100% data distribution which equates to exactly 360 degrees. Therefore, 35% of a circle is calculated as: (35 / 100) &times; 360 = 0.35 &times; 360 = 126 degrees."
+            }
+        };
+
+        // UI Function: Switches the active topic dataset dynamically on user command
+        function loadAptitudeTopic(topicKey) {
+            const data = aptitudeDatabase[topicKey];
+            if (!data) return;
+
+            document.getElementById("testTopicHeading").innerText = data.topic;
+            document.getElementById("questionIdLabel").innerText = "QUESTION ID: " + data.id;
+            document.getElementById("mainQuestionText").innerHTML = data.question;
+            
+            // Re-render Option Buttons securely
+            let optionsHtml = "";
+            data.options.forEach((opt, idx) => {
+                optionsHtml += `
+                    <div id="optionBlock_${idx}" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(${idx}, ${data.correctIndex}, '${btoa(data.explanation)}')">
+                        <font face="Arial" size="2"><b>${opt}</b></font>
+                    </div>
+                `;
+            });
+            document.getElementById("optionsContainer").innerHTML = optionsHtml;
+
+            // Clear response validation statuses
+            document.getElementById("validationFeedbackBox").style.display = "none";
+        }
+
+        // Live Evaluation Engine: Evaluates the chosen index and updates themes instantly
+        function verifyAptitudeChoice(selectedIdx, correctIdx, encryptedExpl) {
+            // Disable further clicks on current set to simulate locked responses
+            const parent = document.getElementById("optionsContainer");
+            const divs = parent.getElementsByTagName("div");
+            
+            for (let i = 0; i < divs.length; i++) {
+                divs[i].style.pointerEvents = "none"; // Lock interactions
+                if (i === correctIdx) {
+                    divs[i].style.backgroundColor = "#dcfce7"; // Green highlight for correct choice
+                    divs[i].style.borderColor = "#22c55e";
+                }
+            }
+
+            if (selectedIdx !== correctIdx) {
+                // If incorrect selection, highlight chosen item in light red tint
+                document.getElementById("optionBlock_" + selectedIdx).style.backgroundColor = "#fee2e2";
+                document.getElementById("optionBlock_" + selectedIdx).style.borderColor = "#ef4444";
+                
+                document.getElementById("statusHeader").innerHTML = "<font color='#b91c1c'>❌ EVALUATION FAILURE — INCORRECT RESPONSE</font>";
+                document.getElementById("validationFeedbackBox").style.backgroundColor = "#fff1f2";
+                document.getElementById("validationFeedbackBox").style.borderColor = "#fca5a5";
+            } else {
+                document.getElementById("statusHeader").innerHTML = "<font color='#166534'>🟢 EVALUATION SUCCESS — RESPONSE MATCHED</font>";
+                document.getElementById("validationFeedbackBox").style.backgroundColor = "#f0fdf4";
+                document.getElementById("validationFeedbackBox").style.borderColor = "#bbf7d0";
+            }
+
+            // Un-shroud explanation box layout parameters
+            document.getElementById("explanationText").innerHTML = atob(encryptedExpl);
+            document.getElementById("validationFeedbackBox").style.display = "block";
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Quantitative Matrix Aptitude & Logical Reasoning Arenas</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="aptitude.html"><font color="#3b82f6" face="Arial"><b>Aptitude Tests</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="coding.html"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <table width="100%" cellpadding="0" cellspacing="5" border="0">
+        <tr>
+            <td width="25%" valign="top">
+                <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                    <tr bgcolor="#0f172a">
+                        <td><b><font color="white" face="Arial" size="2">📁 APTITUDE MODULE PATTERNS</font></b></td>
+                    </tr>
+                    
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Quantitative Aptitude Framework (40)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('quant-01')"><font face="Arial" size="2" color="#2563eb">701 • Permutation Matrices</font></a><br><br>
+                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('quant-02')"><font face="Arial" size="2" color="#2563eb">705 • Relative Velocity Vectors</font></a>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Logical Reasoning Array (30)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('logic-01')"><font face="Arial" size="2" color="#2563eb">301 • Syllogism Validity Pointers</font></a>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Verbal & Grammar Compilers (20)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('verbal-01')"><font face="Arial" size="2" color="#2563eb">201 • Idiomatic Core Constructs</font></a>
+                        </td>
+                    </tr>
+
+                    <tr bgcolor="#f1f5f9">
+                        <td><b><font face="Arial" size="2" color="#0f172a">Data Interpretation Sets (10)</font></b></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('di-01')"><font face="Arial" size="2" color="#2563eb">901 • Pie Telemetry Allocation</font></a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+            <td width="75%" valign="top" style="padding-left: 5px;">
+                <table width="100%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                    <tr>
+                        <td>
+                            <table bgcolor="#eff6ff" cellpadding="6" cellspacing="0" style="border: 1px solid #bfdbfe; width: 100%;">
+                                <tr>
+                                    <td>
+                                        <b><font id="testTopicHeading" color="#1e40af" face="Arial" size="3">Permutations & Probability Matrix</font></b>
+                                    </td>
+                                    <td align="right">
+                                        <b><font id="questionIdLabel" color="#1e40af" face="Courier New" size="2">QUESTION ID: Q-701</font></b>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br><br>
+
+                            <h3><font color="#0f172a" face="Arial">Problem Formulation:</font></h3>
+                            <p id="mainQuestionText" style="line-height: 1.6; font-size: 15px;"><font face="Arial" color="#334155">
+                                In how many distinct ways can the letters of the word <b>'MATRIX'</b> be arranged such that the vowels always occupy the even positions dynamically?
+                            </font></p>
+                            <br><br>
+
+                            <h3><font color="#0f172a" face="Arial">Select Your Answer Choice Vector:</font></h3>
+                            <div id="optionsContainer">
+                                <div id="optionBlock_0" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(0, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
+                                    <font face="Arial" size="2"><b>A) 12 arrangements</b></font>
+                                </div>
+                                <div id="optionBlock_1" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(1, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
+                                    <font face="Arial" size="2"><b>B) 36 arrangements</b></font>
+                                </div>
+                                <div id="optionBlock_2" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(2, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
+                                    <font face="Arial" size="2"><b>C) 144 arrangements</b></font>
+                                </div>
+                                <div id="optionBlock_3" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(3, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
+                                    <font face="Arial" size="2"><b>D) 720 arrangements</b></font>
+                                </div>
+                            </div>
+                            <br>
+
+                            <div id="validationFeedbackBox" style="display: none; border: 1px solid #cbd5e1; padding: 20px; border-radius: 4px;">
+                                <h4 id="statusHeader" style="margin-top: 0; margin-bottom: 10px;">Status: Evaluated</h4>
+                                <hr color="#cbd5e1">
+                                <p style="margin-bottom: 5px;"><b><font face="Arial" size="2">Mathematical Core Proof Explanation:</font></b></p>
+                                <p id="explanationText" style="font-family: 'Courier New', monospace; font-size: 13px; color: #222222; line-height: 1.5; margin-top: 0;"></p>
+                            </div>
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <form action="index.html" method="get">
+                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                    </form>
+                    <br>
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Diagnostic Testing Framework</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Aptitude assessment records synchronizing under token candidate identity <b>Krishna Priya (23ITXXX)</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>

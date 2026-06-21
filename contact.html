@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Infrastructure Support - Smart Interview Portal</title>
+    <script>
+        // Security Check: Block unauthorized direct views without an active session
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Action Trigger for Form Submission Simulation
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            alert("Ticket successfully logged! Support engineering teams will analyze your query telemetry loop.");
+            window.location.href = "index.html";
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Support Infrastructure & Help Desk Matrix</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="#"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#3b82f6" face="Arial"><b>Contact</b></font></a>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <section>
+        <table width="100%" cellpadding="20" cellspacing="0" border="0">
+            <tr>
+                <td width="60%" valign="top">
+                    <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+                        <tr>
+                            <td>
+                                <h3><font color="#1e3a8a" face="Arial">Log an Infrastructure Support Ticket</font></h3>
+                                <p><font face="Arial" size="2" color="#64748b">Encountering runtime logic errors, terminal bugs, or profile sync issues? Query our help desk grid directly.</font></p>
+                                <hr color="#cbd5e1"><br>
+                                
+                                <form onsubmit="handleContactSubmit(event)">
+                                    <table cellpadding="8" cellspacing="0" width="100%">
+                                        <tr>
+                                            <td width="30%"><b><font face="Arial" size="2">Registered Name:</font></b></td>
+                                            <td><input type="text" size="40" value="Krishna Priya" required readonly style="background-color: #f1f5f9; border: 1px solid #cbd5e1;"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Target Component:</font></b></td>
+                                            <td>
+                                                <select style="width: 290px; padding: 4px;">
+                                                    <option>SIP004 • Algorithmic Code Terminals</option>
+                                                    <option>SIP001 • Dynamic Resume Builder</option>
+                                                    <option>SIP002 • HR Simulation Framework</option>
+                                                    <option>Database Matrix / Identity Management</option>
+                                                    <option>General Corporate Drive Inquiries</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><b><font face="Arial" size="2">Telemetry Urgency:</font></b></td>
+                                            <td>
+                                                <input type="radio" name="priority" checked> <font face="Arial" size="2">Routine Sync</font> &nbsp;&nbsp;
+                                                <input type="radio" name="priority"> <font face="Arial" size="2">Critical System Lock</font>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td valign="top"><b><font face="Arial" size="2">Problem Description:</font></b></td>
+                                            <td>
+                                                <textarea rows="6" cols="45" placeholder="Provide detailed crash parameters, error code logs, or system context..." required></textarea>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td></td>
+                                            <td>
+                                                <br>
+                                                <input type="submit" value="Dispatch Support Matrix Ticket" style="padding: 12px 22px; background-color: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer;">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+
+                <td width="40%" valign="top" style="padding-left: 20px;">
+                    <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#0f172a" border="0" style="color: #ffffff;">
+                        <tr>
+                            <td>
+                                <h3><font color="#3b82f6" face="Arial">Corporate Hub Directories</font></h3>
+                                <p><font color="#94a3b8" face="Arial" size="2">Direct organizational routing connections for immediate verification tracks.</font></p>
+                                <hr color="#1e293b"><br>
+
+                                <h4><font color="#ffffff" face="Arial">Global Enterprise HQ</font></h4>
+                                <p><font color="#cbd5e1" face="Arial" size="2">
+                                    Smart Interview Preparation Portal Inc.<br>
+                                    Building Tech-7, Silicon Run Enclave<br>
+                                    Block Grid Suite 404, Tech Park 641001<br>
+                                    Tamil Nadu, India
+                                </font></p>
+                                <br>
+
+                                <h4><font color="#ffffff" face="Arial">Direct Infrastructure Channels</font></h4>
+                                <table width="100%" cellpadding="6" cellspacing="0" border="0">
+                                    <tr>
+                                        <td>📞</td>
+                                        <td><font color="#cbd5e1" face="Arial" size="2"><b>System Lines:</b> +91 9876543210</font></td>
+                                    </tr>
+                                    <tr>
+                                        <td>✉️</td>
+                                        <td><font color="#cbd5e1" face="Arial" size="2"><b>Gateway Mail:</b> support@smartinterview.com</font></td>
+                                    </tr>
+                                </table>
+                                <br>
+
+                                <h4><font color="#ffffff" face="Arial">Operational Run Times</font></h4>
+                                <p><font color="#94a3b8" face="Arial" size="2">
+                                    Automated processing arrays run 24/7/365.<br>
+                                    Engineering support response cycle: &lt; 2 Hours.
+                                </font></p>
+                            </td>
+                        </tr>
+                    </table>
+                    <br>
+
+                    <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+                        <tr>
+                            <td align="center" bgcolor="#f0fdf4">
+                                <b><font color="#166534" face="Arial" size="2">🟢 SYSTEM HEALTH STATUS</font></b>
+                                <h4><font color="#14532d" face="Arial">All Services Fully Operational</font></h4>
+                                <p><font color="#15803d" face="Arial" size="1">Response Telemetry Latency: 14ms</font></p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </section>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <form action="index.html" method="get">
+                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                    </form>
+                    <br>
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure System Environment</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Architecture managed and deployed by <b>Krishna Priya (23ITXXX)</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>

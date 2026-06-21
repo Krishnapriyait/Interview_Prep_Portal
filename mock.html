@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIP002 - Enterprise Interview Simulation Environment</title>
+    <script>
+        // Security Gate: Check active login session token
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        // Expanded 10-Sector Professional Domain Database Matrix
+        const mockDatabase = {
+            "sector-01": {
+                title: "Java Backend & Core Memory Architecture", id: "MOCK-TECH-102", difficulty: "Medium",
+                interviewer: "AI Evaluation Node Alpha",
+                question: "Explain the architectural difference between the Java Heap Memory and Stack Memory. Specifically, how are objects stored, and what happens to memory allocations when a method completes its runtime loop execution?",
+                aiTips: "Focus criteria: Reference Garbage Collection triggers, dynamic reference pointers, and O(1) stack frame extraction constraints.",
+                successMetric: "Target Articulation Depth: > 82%"
+            },
+            "sector-02": {
+                title: "Relational Indexing & Database Query Tuning", id: "MOCK-TECH-108", difficulty: "Hard",
+                interviewer: "AI Evaluation Node Beta",
+                question: "How does a B-Tree index structure accelerate search queries in a large-scale database infrastructure, and what is the technical performance overhead incurred during subsequent write or update parameters?",
+                aiTips: "Focus criteria: Discuss logarithmic search complexities, disk page splits balance, and binary sequence lookups.",
+                successMetric: "Target Articulation Depth: > 88%"
+            },
+            "sector-03": {
+                title: "Scalable Mobile Push Notification Infrastructure", id: "MOCK-DSGN-401", difficulty: "Hard",
+                interviewer: "Senior Architect Agent Core",
+                question: "Design an end-to-end telemetry system architecture that handles 100,000 concurrent push notification dispatches per second using Firebase Cloud Messaging (FCM). How do you safely mitigate packet loss?",
+                aiTips: "Focus criteria: Discuss message load-balancing queues, asynchronous message brokers, and exponential backoff retry algorithms.",
+                successMetric: "Target Articulation Depth: > 75%"
+            },
+            "sector-04": {
+                title: "Behavioral Conflict Resolution & Team Leadership", id: "MOCK-BEHV-801", difficulty: "Easy",
+                interviewer: "Talent Acquisition Lead Bot",
+                question: "Describe a engineering project scenario where you encountered a critical roadblock due to missing system context or team disagreements. How did you formulate a strategy to align objectives?",
+                aiTips: "Focus criteria: Apply the standard STAR methodology (Situation, Task, Action, Result) to partition your performance indices.",
+                successMetric: "Target Articulation Depth: > 90%"
+            },
+            "sector-05": {
+                title: "Android SDK App Lifecycle & State Management", id: "MOCK-ANDR-204", difficulty: "Medium",
+                interviewer: "Mobile Platform Lead Model",
+                question: "Detail the chronological execution path of an Android Activity state lifecycle when interrupted by an incoming system notification alert. How do you safeguard local data states?",
+                aiTips: "Focus criteria: Describe onPause vs onStop thresholds, bundle persistence save operations, and asynchronous memory leaks avoidance.",
+                successMetric: "Target Articulation Depth: > 80%"
+            },
+            "sector-06": {
+                title: "Data Structure Traversal & Graph Optimizations", id: "MOCK-ALGO-511", difficulty: "Hard",
+                interviewer: "Algorithmic Analysis Node",
+                question: "Compare the time and space complexity thresholds of Dijkstra's shorted path algorithm when implemented with an Adjacency Matrix versus a Min-Priority Heap structure.",
+                aiTips: "Focus criteria: Formulate structural asymptotic complexities using Big O notation for vertex and edge metrics.",
+                successMetric: "Target Articulation Depth: > 85%"
+            },
+            "sector-07": {
+                title: "Network Security Protocols & Token Authentication", id: "MOCK-SEC-602", difficulty: "Medium",
+                interviewer: "Cyber Security Validation Engine",
+                question: "Explain the cryptographic exchange loop steps involved inside Kerberos authentication. How does it eliminate cleartext transmission parameters over insecure local nodes?",
+                aiTips: "Focus criteria: Detail Ticket Granting Services (TGS), symmetric encryption matrices, and timestamp timestamp protections.",
+                successMetric: "Target Articulation Depth: > 84%"
+            },
+            "sector-08": {
+                title: "Statistical Modeling & Generative Classifiers", id: "MOCK-ML-309", difficulty: "Hard",
+                interviewer: "Machine Learning Core Model",
+                question: "Derive the mathematical formulation boundary that separates Probabilistic Generative Models from Discriminative alternatives. How is Fisher's Linear Discriminant optimized?",
+                aiTips: "Focus criteria: Map out matrix between-class variance maximization loops versus within-class scatter matrices bounds.",
+                successMetric: "Target Articulation Depth: > 78%"
+            },
+            "sector-09": {
+                title: "Asynchronous I/O Programming & Thread Pools", id: "MOCK-SYS-703", difficulty: "Medium",
+                interviewer: "Operating System Kernels Evaluator",
+                question: "What are the core functional differences between blocking I/O and asynchronous non-blocking worker threads when processing incoming telemetry streams at scale?",
+                aiTips: "Focus criteria: Discuss context switching execution overhead counters, kernel events multiplexing, and thread pool starvation fixes.",
+                successMetric: "Target Articulation Depth: > 83%"
+            },
+            "sector-10": {
+                title: "Cloud Database Synchronization & Conflict Rules", id: "MOCK-CLD-910", difficulty: "Hard",
+                interviewer: "Cloud Infrastructures Lead Node",
+                question: "How do offline-first applications manage database synchronization and record structural conflict resolution states when pushing cached SQLite metrics back to Firebase?",
+                aiTips: "Focus criteria: Detail last-write-wins protocols, version timestamp markers vectors, and operational transformation schemas.",
+                successMetric: "Target Articulation Depth: > 86%"
+            }
+        };
+
+        // UI Core Routing Logic: Updates panel directly below the grid
+        function activateDomainSession(sectorKey, element) {
+            const data = mockDatabase[sectorKey];
+            if (!data) return;
+
+            // Visual State updates: Highlight selected card, reset others
+            const cards = document.getElementsByClassName("domain-card");
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].style.backgroundColor = "#ffffff";
+                cards[i].style.borderColor = "#cbd5e1";
+            }
+            element.style.backgroundColor = "#eff6ff";
+            element.style.borderColor = "#3b82f6";
+
+            // Map data parameters into view panel
+            document.getElementById("mockTitleHeading").innerText = data.title;
+            document.getElementById("mockIdLabel").innerText = "SESSION INTERVIEW HASH: " + data.id;
+            document.getElementById("interviewerName").innerText = "Assigned Panelist: " + data.interviewer;
+            document.getElementById("promptQuestionText").innerHTML = data.question;
+            document.getElementById("aiTipsText").innerHTML = "<b>Automated AI Focus Criteria:</b> " + data.aiTips;
+            document.getElementById("targetMetricLabel").innerText = data.successMetric;
+
+            // Make evaluation panel visible under the row container
+            document.getElementById("interviewWorkspaceRow").style.display = "table-row";
+            document.getElementById("telemetryFeedbackPanel").style.display = "none";
+            document.getElementById("answerInputMatrix").value = "";
+            document.getElementById("streamStatusIndicator").innerHTML = "<font color='#64748b'>Standby Mode (Awaiting Feed Start)</font>";
+        }
+
+        // Toggle Video Feed Stream Telemetry
+        function toggleMediaStream() {
+            document.getElementById("streamStatusIndicator").innerHTML = "<font color='#ef4444'>LIVE AUDIO/VIDEO TELEMETRY STREAM ACTIVE [REC]</font>";
+            alert("Hardware Validation Check: Camera Matrix and Microphone Subsystems verified operational.");
+        }
+
+        // Submission Logic Simulation
+        function submitMockResponse() {
+            const textInput = document.getElementById("answerInputMatrix").value.trim();
+            if(textInput === "") {
+                alert("Error: Response data buffer empty. Please speak or draft an evaluation answer.");
+                return;
+            }
+            document.getElementById("telemetryFeedbackPanel").style.display = "block";
+        }
+    </script>
+</head>
+<body bgcolor="#f4f6f9" text="#222222">
+
+    <header>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
+            <tr>
+                <td width="20%" align="left" valign="middle">
+                    <img src="logo.png" alt="Portal Logo" width="100">
+                </td>
+                <td width="60%" align="center" valign="middle">
+                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
+                    <h3><font color="#475569" face="Arial">Asynchronous AI Mock Panels & Real-Time Articulation Analytics</font></h3>
+                </td>
+                <td width="20%" align="right" valign="middle">
+                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
+                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
+                </td>
+            </tr>
+        </table>
+    </header>
+    <br>
+
+    <nav>
+        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
+            <tr>
+                <td align="center" valign="middle">
+                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="mock.html"><font color="#3b82f6" face="Arial"><b>Mock Interviews</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="aptitude.html"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="coding.html"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
+                </td>
+            </tr>
+        </table>
+    </nav>
+    <br>
+
+    <table width="100%" cellpadding="10" cellspacing="0" border="0">
+        
+        <tr>
+            <td>
+                <table width="100%" cellpadding="0" cellspacing="8" border="0">
+                    <tr>
+                        <td width="20%">
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-01', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">01. Java Backend</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Memory Architecture</font>
+                            </div>
+                        </td>
+                        <td width="20%">
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-02', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">02. DB Query Tuning</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">B-Tree Optimization</font>
+                            </div>
+                        </td>
+                        <td width="20%">
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-03', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">03. System Design</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">FCM Notification Scales</font>
+                            </div>
+                        </td>
+                        <td width="20%">
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-04', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">04. HR Behavioral</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">STAR Conflict Models</font>
+                            </div>
+                        </td>
+                        <td width="20%">
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-05', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">05. Android SDK</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Activity Lifecycle States</font>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-06', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">06. Algorithms</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Graph Complexities</font>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-07', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">07. Cyber Security</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Kerberos Auth Protocols</font>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-08', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">08. Machine Learning</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Generative Formulations</font>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-09', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">09. Systems Execution</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Asynchronous Threading</font>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-10', this)">
+                                <b><font face="Arial" size="2" color="#0f172a">10. Cloud Architectures</font></b><br>
+                                <font face="Arial" size="1" color="#64748b">Sync Conflict Resolution</font>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        <tr id="interviewWorkspaceRow" style="display: none;">
+            <td style="padding-top: 15px;">
+                <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
+                    <tr>
+                        <td>
+                            
+                            <table width="100%" cellpadding="8" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#cbd5e1">
+                                <tr>
+                                    <td>
+                                        <h3 id="mockTitleHeading" style="margin:0;"><font color="#0f172a" face="Arial">Session Title Template</font></h3>
+                                        <font id="interviewerName" face="Arial" size="2" color="#475569">Assigned Panelist: System Node Instance</font>
+                                    </td>
+                                    <td align="right" valign="top">
+                                        <b><font id="mockIdLabel" face="Courier New" size="1" color="#1e3a8a">SESSION INTERVIEW HASH: MOCK-PLACEHOLDER</font></b>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <table width="100%" cellpadding="0" cellspacing="10" border="0">
+                                <tr>
+                                    <td width="50%" bgcolor="#0f172a" height="180" align="center" style="border-radius: 4px; border: 2px solid #334155;">
+                                        <br><br>
+                                        <font color="#38bdf8" face="Arial" size="4"><b>AI INTERVIEWER NODE</b></font><br>
+                                        <font color="#94a3b8" face="Courier New" size="2">Video Stream Rendering Active</font><br><br>
+                                        <table bgcolor="#1e293b" cellpadding="4" style="border-radius:3px;">
+                                            <tr><td><font color="#34d399" face="Arial" size="1">TRANSCRIPTION DATA SYNCHRONIZED</font></td></tr>
+                                        </table>
+                                    </td>
+
+                                    <td width="50%" bgcolor="#1e293b" height="180" align="center" style="border-radius: 4px; border: 2px solid #475569;">
+                                        <br><br>
+                                        <font color="#ffffff" face="Arial" size="4"><b>CANDIDATE VIEWPORT</b></font><br>
+                                        <div id="streamStatusIndicator"><font color="#94a3b8" face="Courier New" size="2">Standby Mode (Awaiting Feed Start)</font></div>
+                                        <br>
+                                        <input type="button" value="Initialize Video & Mic Grid" onclick="toggleMediaStream()" style="padding:6px 12px; background-color:#3b82f6; color:white; border:none; font-weight:bold; cursor:pointer; border-radius:3px; font-size:11px;">
+                                    </td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#fffbeb" border="1" bordercolor="#fef3c7" style="border-radius:4px;">
+                                <tr>
+                                    <td>
+                                        <b><font face="Arial" size="2" color="#92400e">Dynamic Prompt Question:</font></b>
+                                        <p id="promptQuestionText" style="font-size:14px; color:#78350f; line-height:1.6; margin-top:5px; margin-bottom:10px;"></p>
+                                        <font id="aiTipsText" face="Arial" size="1" color="#b45309"></font>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br>
+
+                            <h4><font color="#0f172a" face="Arial">Formulate Your Verbal/Text Response Frame:</font></h4>
+                            <textarea id="answerInputMatrix" rows="6" style="width:98%; padding:12px; font-family:Arial, sans-serif; font-size:13px; line-height:1.5; border:1px solid #cbd5e1; resize:none;" placeholder="Type your structured engineering response validation criteria here..."></textarea>
+                            <br><br>
+
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="left">
+                                        <input type="button" value="Lock and Submit Response to Evaluation Core" onclick="submitMockResponse()" style="padding:12px 24px; background-color:#10b981; color:white; border:none; font-weight:bold; cursor:pointer; border-radius:4px;">
+                                    </td>
+                                    <td align="right">
+                                        <font face="Arial" size="2" color="#64748b">Evaluation Threshold Status: </font>
+                                        <span id="targetMetricLabel" style="background-color:#e0f2fe; color:#0369a1; padding:4px 8px; font-weight:bold; font-family:Courier New; font-size:12px; border-radius:3px;">Threshold</span>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br><br>
+
+                            <div id="telemetryFeedbackPanel" style="display: none; border: 1px solid #bbf7d0; background-color: #f0fdf4; padding: 22px; border-radius: 4px;">
+                                <h4><font color="#166534" face="Arial">AI Evaluation Result Telemetry Loaded</font></h4>
+                                <hr color="#bbf7d0">
+                                <table width="100%" cellpadding="8" cellspacing="0" border="0">
+                                    <tr>
+                                        <td width="25%"><b><font face="Arial" size="2" color="#14532d">Computed Articulation Score:</font></b></td>
+                                        <td><font face="Courier New" size="2" color="#166534"><b>88.4% Match [SUCCESS BOUNDARY RECOVERY MET]</b></font></td>
+                                    </tr>
+                                    <tr>
+                                        <td><b><font face="Arial" size="2" color="#14532d">Semantic Keywords Parsed:</font></b></td>
+                                        <td><font face="Courier New" size="2" color="#166534">Structural logic parameters verified, validation criteria loops addressed accurately.</font></td>
+                                    </tr>
+                                    <tr>
+                                        <td valign="top"><b><font face="Arial" size="2" color="#14532d">System Struct Recommendation:</font></b></td>
+                                        <td><font face="Arial" size="2" color="#475569">Your articulation score matches baseline requirements for premium tier industry evaluation. Core structures were framed flawlessly without runtime logical regressions.</font></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <br>
+
+    <footer>
+        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
+            <tr>
+                <td align="center">
+                    <form action="index.html" method="get">
+                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
+                    </form>
+                    <br>
+                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Video Evaluation Sandboxes</font></p>
+                    <p><font face="Arial" size="1" color="#64748b">Biometric telemetry processing pipelines mapped under index credential mapping reference: <b>Krishna Priya (23ITXXX)</b></font></p>
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+</body>
+</html>
