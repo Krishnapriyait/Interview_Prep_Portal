@@ -4,67 +4,472 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unified Profile Registration Terminal</title>
+    <style>
+        :root {
+            --bg-master: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-input: #0f172a;
+            --border-muted: #334155;
+            --border-focus: #3b82f6;
+            
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-master);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .terminal-container {
+            max-width: 1100px;
+            width: 100%;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Success Notification Banner */
+        .toast-banner {
+            display: none;
+            background: linear-gradient(90deg, #064e3b, #10b981);
+            color: white;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--success);
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .toast-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Interface Header */
+        .terminal-header {
+            padding: 32px 40px;
+            border-bottom: 1px solid var(--border-muted);
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .terminal-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .terminal-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Form Structure & Sections Layout */
+        .profile-form-body {
+            padding: 40px;
+        }
+
+        .form-section-block {
+            margin-bottom: 36px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid var(--border-muted);
+        }
+
+        .form-section-block:last-of-type {
+            border-bottom: none;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Responsive Configuration Grid matrix layout */
+        .input-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .grid-full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .input-matrix-grid {
+                grid-template-columns: 1fr;
+            }
+            .grid-full-width {
+                grid-column: span 1;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        /* Interactive Custom Inputs */
+        .input-field {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: 14px;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-field::placeholder {
+            color: #475569;
+        }
+
+        textarea.input-field {
+            resize: none;
+            min-height: 100px;
+        }
+
+        /* Segmented Radio Wrappers */
+        .radio-cluster {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            height: 100%;
+            padding-top: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .radio-option input {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Form Processing Controls Panel */
+        .control-action-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .btn-stack {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+            color: white;
+        }
+
+        .btn-link {
+            background: none;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-link:hover {
+            color: var(--primary);
+        }
+    </style>
 </head>
-<body bgcolor="#f4f6f9" text="#222222">
+<body>
 
-    <br><br>
-    <table align="center" width="70%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#3b82f6">
-        <tr>
-            <td>
-                <h2><font color="#1e3a8a" face="Arial">Unified Academic & Professional Profile Registration Terminal</font></h2>
-                <p><font face="Arial" size="2" color="#475569">Initialize your unique workspace instance within the portal tracking engine database.</font></p>
-                <hr color="#e2e8f0"><br>
+    <div class="terminal-container">
+        
+        <!-- Live Action Telemetry Feedback Header -->
+        <div id="submissionSuccessAlert" class="toast-banner">
+            <div class="toast-content">
+                <div>
+                    <strong>SUCCESS:</strong> Core Profile Records saved to the platform tracking runtime engine!
+                </div>
+                <button type="button" class="toast-close" onclick="hideStatusAlert()">✕</button>
+            </div>
+        </div>
+
+        <header class="terminal-header">
+            <h2>Unified Academic & Professional Profile Registration Terminal</h2>
+            <p>Initialize comprehensive academic background, programmatic projects, metrics and professional experience datasets into the persistent profile ledger.</p>
+        </header>
+
+        <form id="registrationFormMatrix" onsubmit="handleProfileRegistration(event)">
+            <div class="profile-form-body">
                 
-                <form action="dashboard.html" method="get">
-                    <table cellpadding="8" cellspacing="0" width="100%">
-                        <tr>
-                            <td width="30%"><b><font face="Arial" size="2">Profile Identity Name:</font></b></td>
-                            <td><input type="text" size="45" placeholder="Enter Full Legal Corporate Name" required></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Verified Email Address:</font></b></td>
-                            <td><input type="email" size="45" placeholder="student@academicdomain.edu" required></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Contact Telemetry Number:</font></b></td>
-                            <td><input type="tel" size="45" placeholder="+91 XXXXX XXXXX"></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Database Password:</font></b></td>
-                            <td><input type="password" size="45" required></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Gender Profile:</font></b></td>
-                            <td>
-                                <input type="radio" id="m" name="g"><label for="m"><font face="Arial" size="2"> Male</font></label> &nbsp;&nbsp;
-                                <input type="radio" id="f" name="g"><label for="f"><font face="Arial" size="2"> Female</font></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Chronological Date of Birth:</font></b></td>
-                            <td><input type="date"></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Mailing Address Record:</font></b></td>
-                            <td><textarea rows="4" cols="43" placeholder="Provide permanent postal infrastructure details..."></textarea></td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td>
-                                <br>
-                                <input type="submit" value="Commit Profile to Network" style="padding: 10px 20px; background-color: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer;">
-                                &nbsp;&nbsp;
-                                <input type="reset" value="Reset States" style="padding: 10px 20px; background-color: #64748b; color: white; border: none; cursor: pointer;">
-                            </td>
-                        </tr>
-                    </table>
-                </form>
-                <br>
-                <hr color="#e2e8f0">
-                <p align="left"><a href="index.html"><font color="#3b82f6" face="Arial"><b>← Cancel and Back to Dashboard</b></font></a></p>
-            </td>
-        </tr>
-    </table>
+                <!-- Section 1: Core Profile Info Identity -->
+                <section class="form-section-block">
+                    <div class="section-title"><span>01 /</span> Personal Identity & Contact Data</div>
+                    <div class="input-matrix-grid">
+                        <div class="input-group">
+                            <label>Profile Full Name *</label>
+                            <input type="text" id="studentName" class="input-field" placeholder="Enter Full Legal Corporate Name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>University Registration Number *</label>
+                            <input type="text" id="regNumber" class="input-field" placeholder="e.g., REG-2026-89402" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Verified Email Address *</label>
+                            <input type="email" id="studentEmail" class="input-field" placeholder="identity@domain.edu" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Contact Telemetry Number</label>
+                            <input type="tel" id="studentPhone" class="input-field" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <div class="input-group">
+                            <label>Chronological Date of Birth</label>
+                            <input type="date" id="studentDob" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label>Gender Profile</label>
+                            <div class="radio-cluster">
+                                <label class="radio-option"><input type="radio" name="gender" value="Male" checked> Male</label>
+                                <label class="radio-option"><input type="radio" name="gender" value="Female"> Female</label>
+                                <label class="radio-option"><input type="radio" name="gender" value="Other"> Other</label>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>GitHub Developer Link</label>
+                            <input type="url" id="githubUrl" class="input-field" placeholder="https://github.com/username">
+                        </div>
+                        <div class="input-group">
+                            <label>LinkedIn Corporate Network URL</label>
+                            <input type="url" id="linkedinUrl" class="input-field" placeholder="https://linkedin.com/in/username">
+                        </div>
+                    </div>
+                </section>
 
+                <!-- Section 2: Unified Institutional Metrics Grid -->
+                <section class="form-section-block">
+                    <div class="section-title"><span>02 /</span> Academic Matrix Records</div>
+                    <div class="input-matrix-grid">
+                        <div class="input-group">
+                            <label>College / University Domain *</label>
+                            <input type="text" id="collegeName" class="input-field" placeholder="Institution Name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Degree Track & Major *</label>
+                            <input type="text" id="collegeDegree" class="input-field" placeholder="e.g., B.Tech Computer Science" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Current Cumulative CGPA / % *</label>
+                            <input type="text" id="collegeCgpa" class="input-field" placeholder="e.g., 9.24 or 92%" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Graduation Year *</label>
+                            <input type="number" id="gradYear" class="input-field" placeholder="2026" min="2000" max="2040" required>
+                        </div>
+                        
+                        <!-- Secondary Academic Background -->
+                        <div class="input-group">
+                            <label>XII Higher Secondary Institution Name</label>
+                            <input type="text" id="school12Name" class="input-field" placeholder="Senior High School Title">
+                        </div>
+                        <div class="input-group">
+                            <label>XII Boards Performance Marks (%)</label>
+                            <input type="text" id="school12Marks" class="input-field" placeholder="e.g., 95.4%">
+                        </div>
+                        <div class="input-group">
+                            <label>X Secondary School Institution Name</label>
+                            <input type="text" id="school10Name" class="input-field" placeholder="High School Title">
+                        </div>
+                        <div class="input-group">
+                            <label>X Boards Performance Marks (CGPA / %)</label>
+                            <input type="text" id="school10Marks" class="input-field" placeholder="e.g., 10 CGPA">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Engineering Portfolios & Professional Tracks -->
+                <section class="form-section-block">
+                    <div class="section-title"><span>03 /</span> Internships & Core Engineering Projects</div>
+                    <div class="input-matrix-grid">
+                        <div class="input-group grid-full-width">
+                            <label>Core Technical Projects Catalog (Resume Structure Style)</label>
+                            <textarea id="projectDetails" class="input-field" placeholder="Project Alpha: Built using React/Node.js. Implemented distributed cache replication logic reducing request time-out boundaries by 40%..."></textarea>
+                        </div>
+                        <div class="input-group grid-full-width">
+                            <label>Professional Internship Experiences Profile</label>
+                            <textarea id="internshipDetails" class="input-field" placeholder="Software Engineering Intern at Corporate Lab (3 Months): Engineered microservices framework telemetry channels using Go, optimized indexing logs..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 4: Dynamic Core Professional Skills -->
+                <section class="form-section-block">
+                    <div class="section-title"><span>04 /</span> Skill Matrix Capabilities Ledger</div>
+                    <div class="input-matrix-grid">
+                        <div class="input-group grid-full-width">
+                            <label>Core Technical Skills Catalog (Comma Separated Elements)</label>
+                            <input type="text" id="technicalSkills" class="input-field" placeholder="Java, Python, C++, AWS Cloud Architecture, Docker, Kubernetes, PostgreSQL, Git Engine">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Global Execution Actions Interface -->
+                <div class="control-action-panel">
+                    <a href="index.html" class="btn btn-link">← Cancel and Back to Dashboard</a>
+                    <div class="btn-stack">
+                        <button type="reset" class="btn btn-secondary" onclick="hideStatusAlert()">Reset Input State</button>
+                        <button type="submit" class="btn btn-primary">Commit Profile to Memory</button>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- Processing Controller Interceptor Architecture Script Core -->
+    <script>
+        function handleProfileRegistration(event) {
+            event.preventDefault();
+
+            // Extract values and construct JSON state packet
+            const profilePayload = {
+                personal: {
+                    name: document.getElementById("studentName").value,
+                    registrationNumber: document.getElementById("regNumber").value,
+                    email: document.getElementById("studentEmail").value,
+                    phone: document.getElementById("studentPhone").value,
+                    dob: document.getElementById("studentDob").value,
+                    gender: document.querySelector('input[name="gender"]:checked').value,
+                    github: document.getElementById("githubUrl").value,
+                    linkedin: document.getElementById("linkedinUrl").value
+                },
+                academics: {
+                    college: document.getElementById("collegeName").value,
+                    degree: document.getElementById("collegeDegree").value,
+                    cgpa: document.getElementById("collegeCgpa").value,
+                    graduationYear: document.getElementById("gradYear").value,
+                    highSchool12: {
+                        name: document.getElementById("school12Name").value,
+                        marks: document.getElementById("school12Marks").value
+                    },
+                    school10: {
+                        name: document.getElementById("school10Name").value,
+                        marks: document.getElementById("school10Marks").value
+                    }
+                },
+                experience: {
+                    projects: document.getElementById("projectDetails").value,
+                    internships: document.getElementById("internshipDetails").value
+                },
+                skills: document.getElementById("technicalSkills").value
+            };
+
+            // Write consolidated data profile directly to persistent browser memory storage 
+            localStorage.setItem("studentProfileData", JSON.stringify(profilePayload));
+
+            // UI Alert Telemetry Trigger
+            const alertBox = document.getElementById("submissionSuccessAlert");
+            alertBox.style.display = "block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideStatusAlert() {
+            document.getElementById("submissionSuccessAlert").style.display = "none";
+        }
+    </script>
 </body>
 </html>

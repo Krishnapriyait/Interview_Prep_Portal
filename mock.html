@@ -3,357 +3,826 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIP002 - Enterprise Interview Simulation Environment</title>
-    <script>
-        // Security Gate: Check active login session token
+    <title>Smart Interview Preparation Portal - AI Evaluation Arena</title>
+    <style>
+        :root {
+            --bg-master: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --success-light: #f0fdf4;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Cleaned Professional Dark Theme synced with index.html */
+        [data-theme="dark"] {
+            --bg-master: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-surface-alt: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
+            --primary: #3b82f6;
+            --primary-light: #1e3a8a;
+            --accent: #60a5fa;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--bg-master); color: var(--text-main); transition: var(--transition); line-height: 1.5; padding-bottom: 20px; }
+        a { text-decoration: none; color: inherit; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulseAlert { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        @keyframes signalGreen { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        .animate-fade { animation: fadeIn 0.8s ease-out forwards; }
+        .animate-slide { animation: slideInLeft 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        /* Centered Header Layout matched exactly to index.html */
+        .portal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 25px 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .header-logo-side { display: flex; align-items: center; }
+        .header-title-centered { text-align: center; }
+        .header-title-centered h1 { font-size: 26px; color: var(--primary); letter-spacing: -0.5px; font-weight: 800; }
+        .header-title-centered h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .header-meta-right { text-align: right; display: flex; flex-direction: column; justify-content: center; }
+        .header-meta-right h3 { color: var(--accent); font-size: 16px; font-weight: 700; }
+        .header-meta-right p { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+
+        /* Navigation Bar matched exactly to index.html */
+        .portal-nav {
+            background: #0f172a;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        .nav-left-container { display: flex; align-items: center; gap: 20px; }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li a {
+            display: block;
+            padding: 18px 15px;
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+        .nav-links li a:hover, .nav-links li.active a { color: #ffffff; background: rgba(255, 255, 255, 0.05); border-bottom-color: var(--accent); }
+        .nav-controls { display: flex; align-items: center; gap: 25px; }
+        .nav-clock-node { color: #94a3b8; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+        .live-pulse-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; }
+        .theme-btn { background: transparent; border: 1px solid #334155; color: #f8fafc; padding: 8px 14px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .theme-btn:hover { background: #ffffff; color: #0f172a; border-color: #ffffff; }
+        .logout-link { color: #f87171 !important; font-weight: 600 !important; }
+        .logout-link:hover { background: rgba(239, 68, 68, 0.1) !important; }
+
+        /* Main Context Structure Setup */
+        .wrapper { max-width: 1400px; margin: 25px auto; padding: 0 20px; }
+
+        .portal-intro-banner {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 25px;
+            color: #ffffff;
+            box-shadow: var(--shadow);
+        }
+        .intro-text-block h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+        .intro-text-block p { font-size: 14px; color: #e2e8f0; max-width: 900px; }
+
+        .sector-title-bar {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sector-title-bar::after { content: ''; flex-grow: 1; height: 1px; background: var(--border-color); }
+
+        /* Adaptive Sectors Layout Grid */
+        .sector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        
+        .domain-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        .domain-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .domain-card.active { background-color: var(--primary-light); border-color: var(--accent); border-left: 4px solid var(--accent); }
+        .domain-card b { display: block; font-size: 15px; color: var(--text-main); margin-bottom: 4px; }
+        .domain-card span { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+        .card-meta-tags { display: flex; gap: 6px; }
+        .badge-mini { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 700; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        [data-theme="dark"] .badge-blue { background: #1e3a8a; color: #bfdbfe; }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        [data-theme="dark"] .badge-green { background: #064e3b; color: #a7f3d0; }
+
+        /* Dual Column Layout For Hardware Diagnostics and Active Core Questions */
+        .workspace-split-matrix { display: grid; grid-template-columns: 7fr 3fr; gap: 25px; margin-top: 25px; display: none; }
+        .content-panel { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 25px; box-shadow: var(--shadow); transition: var(--transition); }
+        .panel-heading { font-size: 18px; color: var(--primary); font-weight: 700; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Real-World Innovation: Peripheral Media Device Check Simulator Panel */
+        .device-telemetry-box { display: flex; flex-direction: column; gap: 12px; background: var(--bg-surface-alt); padding: 15px; border-radius: 4px; border: 1px solid var(--border-color); margin-bottom: 15px; }
+        .device-node { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+        .status-pill { padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: 700; color: white; display: flex; align-items: center; gap: 4px; }
+        .status-pill.active { background: var(--success); animation: signalGreen 2s infinite; }
+        .status-pill.inactive { background: var(--text-light); }
+        
+        /* Advanced Behavioral Matrix Bars */
+        .behavioral-rack { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .metric-bar-group { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+        .metric-bar-track { width: 100%; height: 8px; background: var(--bg-master); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .metric-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.5s ease; }
+
+        /* Question Layout Blocks */
+        .interview-meta-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: var(--bg-surface-alt); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 4px; margin-bottom: 15px; font-size: 12px; }
+        .strip-item label { color: var(--text-light); font-weight: 700; display: block; text-transform: uppercase; font-size: 10px; }
+        .strip-item span { font-weight: 600; color: var(--text-main); font-size: 13px; }
+
+        .prompt-container { background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-left: 4px solid var(--primary); padding: 18px; border-radius: 4px; margin-bottom: 15px; }
+        .prompt-container h5 { font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
+        .prompt-text { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 10px; line-height: 1.6; }
+        .prompt-tips { font-size: 12px; color: var(--text-muted); background: var(--bg-surface); border: 1px solid var(--border-color); padding: 10px; border-radius: 4px; }
+
+        .input-title-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text-muted); }
+        .response-area { width: 100%; padding: 14px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); border-radius: 4px; font-size: 13px; font-family: 'Courier New', Courier, monospace; line-height: 1.6; transition: var(--transition); resize: vertical; }
+        .response-area:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--primary-light); }
+
+        .action-shelf { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; background: var(--bg-surface-alt); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 4px; }
+        .matrix-btn { padding: 12px 24px; font-size: 13px; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: var(--transition); text-transform: uppercase; letter-spacing: 0.3px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-green { background: var(--success); color: white; }
+        .btn-green:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(5,150,105,0.2); }
+        .btn-dark { background: #0f172a; color: white; border: 1px solid #334155; }
+        .btn-dark:hover { background: #ffffff; color: #0f172a; }
+        .threshold-badge { background-color: #fffbeb; color: #b45309; padding: 4px 8px; font-weight: 700; font-size: 11px; border-radius: 4px; border: 1px solid #fde68a; }
+
+        /* Detailed Verification Output Panel */
+        .feedback-panel { display: none; border: 1px solid #a7f3d0; background: var(--bg-surface-alt); padding: 20px; border-radius: 6px; margin-top: 25px; box-shadow: var(--shadow); animation: fadeIn 0.5s ease; }
+        .feedback-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px; align-items: center; }
+        .metrics-summary-box { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 20px; text-align: center; box-shadow: var(--shadow); }
+        .main-score-num { font-size: 36px; font-weight: 800; color: var(--success); }
+        .main-score-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-light); margin-top: 4px; }
+        
+        .feedback-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .feedback-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+        .feedback-table tr:last-child td { border-bottom: none; }
+        .feedback-table td:first-child { font-weight: 700; color: var(--text-muted); width: 35%; }
+
+        .curriculum-rack { border-top: 1px dashed var(--border-color); padding-top: 15px; margin-top: 15px; }
+        .curriculum-rack h5 { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        .course-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .course-card { background: var(--bg-surface); border: 1px solid var(--border-color); padding: 15px; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; transition: var(--transition); }
+        .course-card:hover { border-color: var(--accent); transform: scale(1.01); }
+        .course-card h6 { font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .course-card p { font-size: 11px; color: var(--text-light); margin: 4px 0 10px 0; }
+        .course-link { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+
+        /* Portal Footer matched exactly to index.html */
+        .portal-footer { background: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 25px 40px; text-align: center; box-shadow: var(--shadow); margin-top: 40px; transition: var(--transition); }
+        .portal-footer p { font-size: 13px; color: var(--text-muted); }
+        .portal-footer span { font-size: 11px; color: var(--text-light); display: block; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <header class="portal-header">
+        <div class="header-logo-side">
+            <img src="logo.png" alt="Portal Logo" width="60" onerror="this.style.display='none'">
+        </div>
+        <div class="header-title-centered">
+            <h1 class="animate-slide">SMART INTERVIEW PREPARATION PORTAL</h1>
+            <h3>Practice • Prepare • Perform</h3>
+        </div>
+        <div class="header-meta-right">
+            <h3 id="liveHeaderUsername">Guest Profile</h3>
+            <p>Verification Index: <b id="liveHeaderRollNo">00000000</b></p>
+        </div>
+    </header>
+
+    <nav class="portal-nav">
+        <div class="nav-left-container">
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html">Dashboard</a></li>
+                <li class="active"><a href="mock.html">Mock Interviews</a></li>
+                <li><a href="aptitude.html">Aptitude Tests</a></li>
+                <li><a href="coding.html">Coding Practice</a></li>
+                <li><a href="resume.html">Features</a></li>
+                <li><a href="reports.html">Reports</a></li>
+                <li><a href="about.html">About me</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="javascript:void(0);" onclick="handleLogout()" class="logout-link">Logout</a></li>
+            </ul>
+        </div>
+        
+        <div class="nav-controls">
+            <div class="nav-clock-node">
+                <div class="live-pulse-dot"></div>
+                <span id="liveClockTelemetryNode">Syncing System Clock...</span>
+            </div>
+            <button class="theme-btn" id="themeTogglerDevice" onclick="executeThemeToggleLoop()">Dark Mode</button>
+        </div>
+    </nav>
+
+    <main class="wrapper animate-fade">
+        <div class="portal-intro-banner">
+            <div class="intro-text-block">
+                <h2>Operational Evaluation Workspace</h2>
+                <p>Select an engineering assessment sector module below to initialize your real-time interview compilation stream. Secure proctoring stubs and runtime linguistic verification pipelines will activate instantly.</p>
+            </div>
+        </div>
+
+        <div class="sector-title-bar">Available Assessment Domain Architectures</div>
+
+        <div class="sector-grid" id="sectorsContainerGrid">
+            <div class="domain-card" id="card-sector-01" onclick="activateDomainSession('sector-01')">
+                <b>01. Java Backend</b>
+                <span>Memory Architecture</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Java 8</span>
+                    <span class="badge-mini badge-green">Core JVM</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-02" onclick="activateDomainSession('sector-02')">
+                <b>02. DB Query Tuning</b>
+                <span>B-Tree Optimization</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">SQL</span>
+                    <span class="badge-mini badge-green">Indexes</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-03" onclick="activateDomainSession('sector-03')">
+                <b>03. System Design</b>
+                <span>FCM Notification Scales</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Firebase</span>
+                    <span class="badge-mini badge-green">Scaling</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-04" onclick="activateDomainSession('sector-04')">
+                <b>04. HR Behavioral</b>
+                <span>STAR Conflict Models</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">STAR</span>
+                    <span class="badge-mini badge-green">Soft Skills</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-05" onclick="activateDomainSession('sector-05')">
+                <b>05. Android SDK</b>
+                <span>Activity Lifecycle States</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Mobile</span>
+                    <span class="badge-mini badge-green">Lifecycle</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-06" onclick="activateDomainSession('sector-06')">
+                <b>06. Algorithms</b>
+                <span>Graph Complexities</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Big O</span>
+                    <span class="badge-mini badge-green">Graphs</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-07" onclick="activateDomainSession('sector-07')">
+                <b>07. Cyber Security</b>
+                <span>Kerberos Auth Protocols</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Crypto</span>
+                    <span class="badge-mini badge-green">Auth</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-08" onclick="activateDomainSession('sector-08')">
+                <b>08. Machine Learning</b>
+                <span>Generative Formulations</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Math</span>
+                    <span class="badge-mini badge-green">Classifiers</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-09" onclick="activateDomainSession('sector-09')">
+                <b>09. Systems Execution</b>
+                <span>Asynchronous Threading</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Threads</span>
+                    <span class="badge-mini badge-green">OS</span>
+                </div>
+            </div>
+            <div class="domain-card" id="card-sector-10" onclick="activateDomainSession('sector-10')">
+                <b>10. Cloud Architectures</b>
+                <span>Sync Conflict Resolution</span>
+                <div class="card-meta-tags">
+                    <span class="badge-mini badge-blue">Cloud DB</span>
+                    <span class="badge-mini badge-green">Sync</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RE-ENGINEERED VIEW: Two-column Interactive Workspace with live simulated metrics -->
+        <div class="workspace-split-matrix" id="interviewWorkspaceRow">
+            
+            <div class="content-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3 id="mockTitleHeading">Session Title Template</h3>
+                        <span id="interviewerName" style="color: var(--text-light); font-size: 12px; font-weight: 500; display: block; margin-top: 2px;">Assigned Panelist: System Node Instance</span>
+                    </div>
+                    <span class="panel-hash" id="mockIdLabel" style="font-family: monospace; background: var(--bg-master); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: var(--accent); border: 1px solid var(--border-color);">HASH</span>
+                </div>
+
+                <div class="interview-meta-strip">
+                    <div class="strip-item">
+                        <label>Evaluation Mode</label>
+                        <span>Linguistic Terminal</span>
+                    </div>
+                    <div class="strip-item">
+                        <label>Timer Constraints</label>
+                        <span id="timerCountdownValue" style="color: var(--warning);">10:00 Remaining</span>
+                    </div>
+                    <div class="strip-item">
+                        <label>Status Index</label>
+                        <span style="color: var(--success);">● Active Stream</span>
+                    </div>
+                </div>
+
+                <div class="prompt-container">
+                    <h5>⚡ Dynamic Prompt Question</h5>
+                    <p class="prompt-text" id="promptQuestionText"></p>
+                    <p class="prompt-tips" id="aiTipsText"></p>
+                </div>
+
+                <div class="input-title-row">
+                    <span>Formulate Your Technical Response Frame:</span>
+                    <span id="textInputCharacterStatsCounter">0 characters entered • 0 words written</span>
+                </div>
+                
+                <textarea id="answerInputMatrix" class="response-area" rows="10" placeholder="Draft your detailed system architecture overview, code logic paradigms, or analytical justifications here..." oninput="handleResponseTextTelemetryAnalysis()"></textarea>
+
+                <div class="action-shelf">
+                    <div>
+                        <span style="font-size: 12px; color: var(--text-light); font-weight: 700; text-transform: uppercase;">Target Threshold:</span>
+                        <span class="threshold-badge" id="targetMetricLabel">Threshold</span>
+                    </div>
+                    <button class="matrix-btn btn-green" onclick="evaluateCandidateResponse()">💾 Commit & Submit Response</button>
+                </div>
+
+                <!-- Detailed Verification Output Panel -->
+                <div class="feedback-panel" id="telemetryFeedbackPanel">
+                    <h4 style="color: var(--success); margin-bottom: 15px; font-weight: 700;">AI Evaluation Result Telemetry Loaded</h4>
+                    <div class="feedback-grid">
+                        <div class="metrics-summary-box">
+                            <div class="main-score-num" id="calcScoreNum">0.0%</div>
+                            <div class="main-score-lbl" id="calcScoreStatusLabel">Match Index</div>
+                        </div>
+                        <table class="feedback-table">
+                            <tr>
+                                <td>Computed Metric Evaluation:</td>
+                                <td id="calcScore" style="font-family: monospace; font-weight: bold;">0.0%</td>
+                            </tr>
+                            <tr>
+                                <td>Semantic Core Compliance:</td>
+                                <td id="semanticFeedback">Parsing evaluation loop metrics.</td>
+                            </tr>
+                            <tr>
+                                <td>System Recommendation:</td>
+                                <td id="systemAdvice">Awaiting data frame updates.</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="curriculum-rack">
+                        <h5>Targeted Upskilling Infrastructure Recommendations</h5>
+                        <div class="course-grid" id="courseRecommendationsContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Innovative Sidebar Component: AI Proctoring Hardware Status Hooks -->
+            <div class="content-panel" style="height: fit-content;">
+                <div class="panel-heading" style="font-size: 14px;">AI Biometric Sandbox</div>
+                
+                <div class="device-telemetry-box">
+                    <div class="device-node">
+                        <span>HD Web-Camera Proctored Node</span>
+                        <div class="status-pill active">● ONLINE</div>
+                    </div>
+                    <div class="device-node">
+                        <span>Linguistic Audio Stream Capture</span>
+                        <div class="status-pill active">● SECURE</div>
+                    </div>
+                    <div class="device-node">
+                        <span>Client Window Isolation Guard</span>
+                        <div class="status-pill active">● ACTIVE</div>
+                    </div>
+                </div>
+
+                <div class="panel-heading" style="font-size: 14px; border:none; margin-top:10px; padding:0;">Linguistic Behavioral Tracking Matrix</div>
+                <div class="behavioral-rack">
+                    <div class="metric-bar-group">
+                        <div style="display:flex; justify-content:space-between;"><span>Articulation Stability Index</span><span id="valArtic">88%</span></div>
+                        <div class="metric-bar-track"><div class="metric-bar-fill" id="barArtic" style="width: 88%;"></div></div>
+                    </div>
+                    <div class="metric-bar-group">
+                        <div style="display:flex; justify-content:space-between;"><span>Keyword Density Parameter</span><span id="valDensity">0%</span></div>
+                        <div class="metric-bar-track"><div class="metric-bar-fill" id="barDensity" style="width: 0%; background: var(--warning);"></div></div>
+                    </div>
+                    <div class="metric-bar-group">
+                        <div style="display:flex; justify-content:space-between;"><span>Structural Confidence Engine</span><span id="valConfidence">75%</span></div>
+                        <div class="metric-bar-track"><div class="metric-bar-fill" id="barConfidence" style="width: 75%; background: var(--success);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="portal-footer">
+        <form action="index.html" method="get" style="margin-bottom: 15px;">
+            <button type="submit" class="matrix-btn btn-dark">← Return to Command Dashboard Instance</button>
+        </form>
+        <p>© 2026 Smart Interview Preparation Portal • Secure Video Evaluation Sandboxes</p>
+        <span>Architectures engineered and deployed under student validation ledger: <b id="liveFooterStudentStamp">Guest</b></span>
+    </footer>
+
+ <script>
+        // Check Session Active Rules matched with index.html
         if (sessionStorage.getItem("userLoggedIn") !== "true") {
             window.location.href = "login.html";
         }
 
-        // Expanded 10-Sector Professional Domain Database Matrix
+        // Live Workspace Account Context Retrieval Module matched with index.html
+        const retrievedUsername = sessionStorage.getItem("sessionUsername") || "Krishna Priya";
+        const retrievedRollNo = sessionStorage.getItem("sessionRollNo") || "23ITXXX";
+
+        document.getElementById("liveHeaderUsername").innerText = retrievedUsername;
+        document.getElementById("liveHeaderRollNo").innerText = retrievedRollNo;
+        document.getElementById("liveFooterStudentStamp").innerText = retrievedUsername + " (" + retrievedRollNo + ")";
+
+        function handleLogout() {
+            sessionStorage.removeItem("userLoggedIn");
+            sessionStorage.removeItem("sessionUsername");
+            sessionStorage.removeItem("sessionRollNo");
+            window.location.href = "login.html";
+        }
+
+        // Clock Synchronization Sub-system Pipeline Node Tracker matched with index.html
+        function refreshLiveClockTelemetryStream() {
+            const currentObj = new Date();
+            const formattedString = currentObj.toLocaleDateString('en-US', {
+                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+            }) + " | " + currentObj.toLocaleTimeString();
+            document.getElementById("liveClockTelemetryNode").innerText = formattedString;
+        }
+        setInterval(refreshLiveClockTelemetryStream, 1000);
+        refreshLiveClockTelemetryStream();
+
+        // Theme Switcher Dynamic System Engine matched with index.html
+        function executeThemeToggleLoop() {
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            if (bodyNode.getAttribute("data-theme") === "dark") {
+                bodyNode.removeAttribute("data-theme");
+                toggler.innerText = "Dark Mode";
+            } else {
+                bodyNode.setAttribute("data-theme", "dark");
+                toggler.innerText = "Light Mode";
+            }
+        }
+
+        // Deep Analytical Multi-Question Database Pool Matrix
         const mockDatabase = {
             "sector-01": {
-                title: "Java Backend & Core Memory Architecture", id: "MOCK-TECH-102", difficulty: "Medium",
-                interviewer: "AI Evaluation Node Alpha",
-                question: "Explain the architectural difference between the Java Heap Memory and Stack Memory. Specifically, how are objects stored, and what happens to memory allocations when a method completes its runtime loop execution?",
-                aiTips: "Focus criteria: Reference Garbage Collection triggers, dynamic reference pointers, and O(1) stack frame extraction constraints.",
-                successMetric: "Target Articulation Depth: > 82%"
+                title: "Java Backend & Core Memory Architecture", id: "MOCK-TECH-102", targetScore: 82,
+                questionsPool: [
+                    {
+                        question: "Explain the architectural difference between the Java Heap Memory and Stack Memory. Specifically, how are objects stored, and what happens to memory allocations when a method completes its runtime loop execution?",
+                        aiTips: "Focus criteria: Reference Garbage Collection triggers, dynamic reference pointers, Java 8 Metaspace substitutions, and O(1) stack frame extraction constraints.",
+                        keywords: ["heap", "stack", "garbage collection", "reference", "pointer", "frame", "memory allocation", "metaspace"]
+                    },
+                    {
+                        question: "Analyze the runtime execution variances and performance metrics between Java 8 parallel streams and standard sequential streams. When does thread pool contention occur over ForkJoinPool.commonPool()?",
+                        aiTips: "Focus criteria: Discuss split-iterator overhead loops, spatial data locality parameters, fork-join work-stealing logic patterns, and thread contention bottlenecks.",
+                        keywords: ["parallel stream", "forkjoinpool", "work-stealing", "contention", "sequential", "spliterator", "thread"]
+                    }
+                ],
+                courses: [
+                    { title: "Advanced Java Memory Management & Tuning", desc: "Master JVM internals, heap profiling, and garbage collection behaviors.", url: "#" },
+                    { title: "Enterprise Backend Architecture Patterns", desc: "Deep dive into resource lifecycles and highly concurrent Java runtimes.", url: "#" }
+                ]
             },
             "sector-02": {
-                title: "Relational Indexing & Database Query Tuning", id: "MOCK-TECH-108", difficulty: "Hard",
-                interviewer: "AI Evaluation Node Beta",
-                question: "How does a B-Tree index structure accelerate search queries in a large-scale database infrastructure, and what is the technical performance overhead incurred during subsequent write or update parameters?",
-                aiTips: "Focus criteria: Discuss logarithmic search complexities, disk page splits balance, and binary sequence lookups.",
-                successMetric: "Target Articulation Depth: > 88%"
+                title: "Relational Indexing & Database Query Tuning", id: "MOCK-TECH-108", targetScore: 88,
+                questionsPool: [
+                    {
+                        question: "How does a B-Tree index structure accelerate search queries in a large-scale database infrastructure, and what is the technical performance overhead incurred during subsequent write or update parameters?",
+                        aiTips: "Focus criteria: Discuss logarithmic search complexities, disk page splits balance, cache tracking parameters, and binary sequence lookups.",
+                        keywords: ["b-tree", "logarithmic", "page split", "index", "write overhead", "overhead", "disk"]
+                    }
+                ],
+                courses: [
+                    { title: "Relational Query Optimization & Internals", desc: "Learn execution plans, schema indexing strategies, and locking structures.", url: "#" }
+                ]
             },
             "sector-03": {
-                title: "Scalable Mobile Push Notification Infrastructure", id: "MOCK-DSGN-401", difficulty: "Hard",
-                interviewer: "Senior Architect Agent Core",
-                question: "Design an end-to-end telemetry system architecture that handles 100,000 concurrent push notification dispatches per second using Firebase Cloud Messaging (FCM). How do you safely mitigate packet loss?",
-                aiTips: "Focus criteria: Discuss message load-balancing queues, asynchronous message brokers, and exponential backoff retry algorithms.",
-                successMetric: "Target Articulation Depth: > 75%"
+                title: "Scalable Mobile Push Notification Infrastructure", id: "MOCK-DSGN-401", targetScore: 75,
+                questionsPool: [
+                    {
+                        question: "Design an end-to-end telemetry system architecture that handles 100,000 concurrent push notification dispatches per second using Firebase Cloud Messaging (FCM). How do you safely mitigate packet loss?",
+                        aiTips: "Focus criteria: Discuss message load-balancing queues, asynchronous message brokers, horizontal container autoscaling, and exponential backoff retry algorithms.",
+                        keywords: ["fcm", "firebase", "queue", "load balancer", "asynchronous", "broker", "backoff", "exponential"]
+                    }
+                ],
+                courses: [
+                    { title: "Distributed Systems Architecture at Scale", desc: "Design message brokers, message queues, and high throughput event layers.", url: "#" }
+                ]
             },
             "sector-04": {
-                title: "Behavioral Conflict Resolution & Team Leadership", id: "MOCK-BEHV-801", difficulty: "Easy",
-                interviewer: "Talent Acquisition Lead Bot",
-                question: "Describe a engineering project scenario where you encountered a critical roadblock due to missing system context or team disagreements. How did you formulate a strategy to align objectives?",
-                aiTips: "Focus criteria: Apply the standard STAR methodology (Situation, Task, Action, Result) to partition your performance indices.",
-                successMetric: "Target Articulation Depth: > 90%"
+                title: "Behavioral Conflict Resolution & Team Leadership", id: "MOCK-BEHV-801", targetScore: 90,
+                questionsPool: [
+                    {
+                        question: "Describe an engineering project scenario where you encountered a critical roadblock due to missing system context or team disagreements. How did you formulate a strategy to align objectives?",
+                        aiTips: "Focus criteria: Apply the standard STAR methodology (Situation, Task, Action, Result) to partition your performance indices clearly.",
+                        keywords: ["situation", "task", "action", "result", "star", "conflict", "leadership", "alignment"]
+                    }
+                ],
+                courses: [
+                    { title: "Engineering Leadership & Team Synchronization", desc: "Build cross-functional communication matrices and manage scope friction.", url: "#" }
+                ]
             },
             "sector-05": {
-                title: "Android SDK App Lifecycle & State Management", id: "MOCK-ANDR-204", difficulty: "Medium",
-                interviewer: "Mobile Platform Lead Model",
-                question: "Detail the chronological execution path of an Android Activity state lifecycle when interrupted by an incoming system notification alert. How do you safeguard local data states?",
-                aiTips: "Focus criteria: Describe onPause vs onStop thresholds, bundle persistence save operations, and asynchronous memory leaks avoidance.",
-                successMetric: "Target Articulation Depth: > 80%"
+                title: "Android SDK App Lifecycle & State Management", id: "MOCK-ANDR-204", targetScore: 80,
+                questionsPool: [
+                    {
+                        question: "Detail the chronological execution path of an Android Activity state lifecycle when interrupted by an incoming system notification alert or process death. How do you safeguard local data states?",
+                        aiTips: "Focus criteria: Describe onPause vs onStop thresholds, bundle persistence save operations, ViewModel savedStateHandle bindings, and asynchronous memory leaks avoidance.",
+                        keywords: ["onpause", "onstop", "bundle", "lifecycle", "persistence", "leak", "activity", "viewmodel", "savedstate"]
+                    }
+                ],
+                courses: [
+                    { title: "Advanced Android SDK Internal Lifecycles", desc: "Master activity execution trees, system priority trees, and UI bundles.", url: "#" }
+                ]
             },
             "sector-06": {
-                title: "Data Structure Traversal & Graph Optimizations", id: "MOCK-ALGO-511", difficulty: "Hard",
-                interviewer: "Algorithmic Analysis Node",
-                question: "Compare the time and space complexity thresholds of Dijkstra's shorted path algorithm when implemented with an Adjacency Matrix versus a Min-Priority Heap structure.",
-                aiTips: "Focus criteria: Formulate structural asymptotic complexities using Big O notation for vertex and edge metrics.",
-                successMetric: "Target Articulation Depth: > 85%"
+                title: "Data Structure Traversal & Graph Optimizations", id: "MOCK-ALGO-511", targetScore: 85,
+                questionsPool: [
+                    {
+                        question: "Compare the time and space complexity thresholds of Dijkstra's shortest path algorithm when implemented with an Adjacency Matrix versus a Min-Priority Heap structure.",
+                        aiTips: "Focus criteria: Formulate structural asymptotic complexities using Big O notation for vertex (V) and edge (E) metrics precisely.",
+                        keywords: ["dijkstra", "adjacency matrix", "heap", "min-priority", "complexity", "big o", "vertex", "edge"]
+                    }
+                ],
+                courses: [
+                    { title: "Algorithmic Mastery: Graphs & Networks", desc: "Comprehensive review of shortest paths, network cuts, and custom heaps.", url: "#" }
+                ]
             },
             "sector-07": {
-                title: "Network Security Protocols & Token Authentication", id: "MOCK-SEC-602", difficulty: "Medium",
-                interviewer: "Cyber Security Validation Engine",
-                question: "Explain the cryptographic exchange loop steps involved inside Kerberos authentication. How does it eliminate cleartext transmission parameters over insecure local nodes?",
-                aiTips: "Focus criteria: Detail Ticket Granting Services (TGS), symmetric encryption matrices, and timestamp timestamp protections.",
-                successMetric: "Target Articulation Depth: > 84%"
+                title: "Network Security Protocols & Token Authentication", id: "MOCK-SEC-602", targetScore: 84,
+                questionsPool: [
+                    {
+                        question: "Explain the cryptographic exchange loop steps involved inside Kerberos authentication. How does it eliminate cleartext transmission parameters over insecure local nodes?",
+                        aiTips: "Focus criteria: Detail Ticket Granting Services (TGS), Key Distribution Centers (KDC), symmetric encryption matrices, and replay attack protection timestamp buffers.",
+                        keywords: ["kerberos", "tgs", "ticket", "symmetric", "encryption", "cleartext", "timestamp", "kdc"]
+                    }
+                ],
+                courses: [
+                    { title: "Cryptographic Exchange Loops & Identity Services", desc: "Implement production level authentication servers and secure ticket exchanges.", url: "#" }
+                ]
             },
             "sector-08": {
-                title: "Statistical Modeling & Generative Classifiers", id: "MOCK-ML-309", difficulty: "Hard",
-                interviewer: "Machine Learning Core Model",
-                question: "Derive the mathematical formulation boundary that separates Probabilistic Generative Models from Discriminative alternatives. How is Fisher's Linear Discriminant optimized?",
-                aiTips: "Focus criteria: Map out matrix between-class variance maximization loops versus within-class scatter matrices bounds.",
-                successMetric: "Target Articulation Depth: > 78%"
+                title: "Statistical Modeling & Generative Classifiers", id: "MOCK-ML-309", targetScore: 78,
+                questionsPool: [
+                    {
+                        question: "Derive the mathematical formulation boundary that separates Probabilistic Generative Models from Discriminative alternatives. How is Fisher's Linear Discriminant optimized?",
+                        aiTips: "Focus criteria: Map out matrix between-class variance maximization loops versus within-class scatter matrices bounds, Bayes theorem mapping, and posterior log-likelihood maximization boundaries.",
+                        keywords: ["generative", "discriminative", "fisher", "variance", "scatter", "matrix", "optimization", "bayes"]
+                    }
+                ],
+                courses: [
+                    { title: "Statistical Foundations of Machine Learning", desc: "In-depth derivations of classifiers, scatter systems, and dynamic distribution boundaries.", url: "#" }
+                ]
             },
             "sector-09": {
-                title: "Asynchronous I/O Programming & Thread Pools", id: "MOCK-SYS-703", difficulty: "Medium",
-                interviewer: "Operating System Kernels Evaluator",
-                question: "What are the core functional differences between blocking I/O and asynchronous non-blocking worker threads when processing incoming telemetry streams at scale?",
-                aiTips: "Focus criteria: Discuss context switching execution overhead counters, kernel events multiplexing, and thread pool starvation fixes.",
-                successMetric: "Target Articulation Depth: > 83%"
+                title: "Asynchronous I/O Programming & Thread Pools", id: "MOCK-SYS-703", targetScore: 83,
+                questionsPool: [
+                    {
+                        question: "What are the core functional differences between blocking I/O and asynchronous non-blocking worker threads when processing incoming telemetry streams at scale?",
+                        aiTips: "Focus criteria: Discuss context switching execution overhead counters, kernel events multiplexing (epoll/kqueue), and thread pool starvation fixes.",
+                        keywords: ["blocking", "asynchronous", "non-blocking", "context switch", "multiplexing", "starvation", "thread pool"]
+                    }
+                ],
+                courses: [
+                    { title: "Asynchronous Engine Implementations & I/O", desc: "Master thread scaling limits, non blocking ring-buffers, and kernel event streams.", url: "#" }
+                ]
             },
             "sector-10": {
-                title: "Cloud Database Synchronization & Conflict Rules", id: "MOCK-CLD-910", difficulty: "Hard",
-                interviewer: "Cloud Infrastructures Lead Node",
-                question: "How do offline-first applications manage database synchronization and record structural conflict resolution states when pushing cached SQLite metrics back to Firebase?",
-                aiTips: "Focus criteria: Detail last-write-wins protocols, version timestamp markers vectors, and operational transformation schemas.",
-                successMetric: "Target Articulation Depth: > 86%"
+                title: "Cloud Database Synchronization & Conflict Rules", id: "MOCK-CLD-910", targetScore: 86,
+                questionsPool: [
+                    {
+                        question: "How do offline-first applications manage database synchronization and record structural conflict resolution states when pushing cached SQLite metrics back to Firebase frameworks?",
+                        aiTips: "Focus criteria: Detail last-write-wins protocols, version timestamp markers vectors, vector clocks, and operational transformation schemas.",
+                        keywords: ["sqlite", "firebase", "synchronization", "conflict resolution", "timestamp", "last-write-wins"]
+                    }
+                ],
+                courses: [
+                    { title: "Data Synchronization Protocols for Distributed Apps", desc: "Learn CRDT structures, operational transformations, and modern offline engines.", url: "#" }
+                ]
             }
         };
 
-        // UI Core Routing Logic: Updates panel directly below the grid
-        function activateDomainSession(sectorKey, element) {
+        let currentActiveSectorKey = null;
+        let countdownIntervalReference = null;
+        let globalRemainingSecondsCount = 600;
+
+        function activateDomainSession(sectorKey) {
+            currentActiveSectorKey = sectorKey;
             const data = mockDatabase[sectorKey];
             if (!data) return;
 
-            // Visual State updates: Highlight selected card, reset others
-            const cards = document.getElementsByClassName("domain-card");
-            for (let i = 0; i < cards.length; i++) {
-                cards[i].style.backgroundColor = "#ffffff";
-                cards[i].style.borderColor = "#cbd5e1";
-            }
-            element.style.backgroundColor = "#eff6ff";
-            element.style.borderColor = "#3b82f6";
+            const cardNodes = document.querySelectorAll(".domain-card");
+            cardNodes.forEach(node => node.classList.remove("active"));
+            document.getElementById(`card-${sectorKey}`).classList.add("active");
 
-            // Map data parameters into view panel
+            // Randomization extraction logic from questions pool
+            const questionIndex = Math.floor(Math.random() * data.questionsPool.length);
+            const activeQuestionData = data.questionsPool[questionIndex];
+
             document.getElementById("mockTitleHeading").innerText = data.title;
-            document.getElementById("mockIdLabel").innerText = "SESSION INTERVIEW HASH: " + data.id;
-            document.getElementById("interviewerName").innerText = "Assigned Panelist: " + data.interviewer;
-            document.getElementById("promptQuestionText").innerHTML = data.question;
-            document.getElementById("aiTipsText").innerHTML = "<b>Automated AI Focus Criteria:</b> " + data.aiTips;
-            document.getElementById("targetMetricLabel").innerText = data.successMetric;
+            document.getElementById("mockIdLabel").innerText = data.id + "-REV-" + (questionIndex + 101);
+            document.getElementById("interviewerName").innerText = "Assigned Panelist: AI Evaluation Pipeline Instance";
+            document.getElementById("promptQuestionText").innerText = activeQuestionData.question;
+            document.getElementById("aiTipsText").innerHTML = "<b>Automated AI Focus Criteria:</b> " + activeQuestionData.aiTips;
+            document.getElementById("targetMetricLabel").innerText = "Target Score: > " + data.targetScore + "%";
 
-            // Make evaluation panel visible under the row container
-            document.getElementById("interviewWorkspaceRow").style.display = "table-row";
+            document.getElementById("answerInputMatrix").setAttribute("data-keywords", JSON.stringify(activeQuestionData.keywords));
+
+            const workspaceRow = document.getElementById("interviewWorkspaceRow");
+            workspaceRow.style.display = "grid";
+            
             document.getElementById("telemetryFeedbackPanel").style.display = "none";
             document.getElementById("answerInputMatrix").value = "";
-            document.getElementById("streamStatusIndicator").innerHTML = "<font color='#64748b'>Standby Mode (Awaiting Feed Start)</font>";
+            
+            handleResponseTextTelemetryAnalysis();
+            initializeWorkspaceCountdownTimer();
+
+            workspaceRow.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        // Toggle Video Feed Stream Telemetry
-        function toggleMediaStream() {
-            document.getElementById("streamStatusIndicator").innerHTML = "<font color='#ef4444'>LIVE AUDIO/VIDEO TELEMETRY STREAM ACTIVE [REC]</font>";
-            alert("Hardware Validation Check: Camera Matrix and Microphone Subsystems verified operational.");
+        function initializeWorkspaceCountdownTimer() {
+            if (countdownIntervalReference) clearInterval(countdownIntervalReference);
+            globalRemainingSecondsCount = 600; 
+            const timeLabel = document.getElementById("timerCountdownValue");
+            
+            countdownIntervalReference = setInterval(() => {
+                globalRemainingSecondsCount--;
+                if (globalRemainingSecondsCount <= 0) {
+                    clearInterval(countdownIntervalReference);
+                    timeLabel.innerText = "TIMEOUT; COMPILING PARAMETERS";
+                    evaluateCandidateResponse();
+                    return;
+                }
+                const mins = Math.floor(globalRemainingSecondsCount / 60);
+                const secs = globalRemainingSecondsCount % 60;
+                timeLabel.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs} Remaining`;
+            }, 1000);
         }
 
-        // Submission Logic Simulation
-        function submitMockResponse() {
-            const textInput = document.getElementById("answerInputMatrix").value.trim();
-            if(textInput === "") {
-                alert("Error: Response data buffer empty. Please speak or draft an evaluation answer.");
+        // Real-Time Keyword Matching Simulation
+        function handleResponseTextTelemetryAnalysis() {
+            const currentText = document.getElementById("answerInputMatrix").value;
+            const charactersCount = currentText.length;
+            const wordsArray = currentText.trim().split(/\s+/).filter(w => w.length > 0);
+            const wordsCount = wordsArray.length;
+
+            document.getElementById("textInputCharacterStatsCounter").innerText = 
+                `${charactersCount} characters entered • ${wordsCount} words written`;
+
+            let keywordsList = [];
+            try { keywordsList = JSON.parse(document.getElementById("answerInputMatrix").getAttribute("data-keywords")) || []; } catch(e) {}
+            
+            if(keywordsList.length > 0) {
+                let matchCount = 0;
+                keywordsList.forEach(token => { if(currentText.toLowerCase().includes(token.toLowerCase())) matchCount++; });
+                const percentageDensity = Math.round((matchCount / keywordsList.length) * 100);
+                document.getElementById("valDensity").innerText = percentageDensity + "%";
+                document.getElementById("barDensity").style.width = percentageDensity + "%";
+            }
+        }
+
+        function evaluateCandidateResponse() {
+            if (countdownIntervalReference) clearInterval(countdownIntervalReference);
+
+            const userInputText = document.getElementById("answerInputMatrix").value.trim().toLowerCase();
+            if (!userInputText) {
+                alert("Error: Core Response buffer contains empty arrays. Please supply architectural text answers before submitting.");
                 return;
             }
+
+            const currentSector = mockDatabase[currentActiveSectorKey];
+            let keywordsList = [];
+            try { keywordsList = JSON.parse(document.getElementById("answerInputMatrix").getAttribute("data-keywords")) || []; } catch(e) {}
+
+            let verifiedMatchesCount = 0;
+            keywordsList.forEach(token => { if (userInputText.includes(token.toLowerCase())) verifiedMatchesCount++; });
+
+            const ratioMatchesValue = keywordsList.length > 0 ? (verifiedMatchesCount / keywordsList.length) : 1;
+            let finalResultScore = 42 + (ratioMatchesValue * 53) + (Math.random() * 5);
+            if (userInputText.length < 150) finalResultScore = Math.min(finalResultScore, 48);
+            if (finalResultScore > 100) finalResultScore = 100;
+
+            const scoreFormattedString = finalResultScore.toFixed(1);
+            const scorePassCriteriaMet = finalResultScore >= currentSector.targetScore;
+
+            const scoreNumDisplay = document.getElementById("calcScoreNum");
+            const scoreLblStatus = document.getElementById("calcScoreStatusLabel");
+            const scoreFullLabel = document.getElementById("calcScore");
+
+            scoreNumDisplay.innerText = scoreFormattedString + "%";
+            scoreFullLabel.innerHTML = `${scoreFormattedString}% System Compliance Matching Index`;
+
+            if (scorePassCriteriaMet) {
+                scoreNumDisplay.style.color = "var(--success)";
+                scoreLblStatus.innerText = "PASSED [TARGET MET]";
+                scoreLblStatus.style.color = "var(--success)";
+            } else {
+                scoreNumDisplay.style.color = "var(--danger)";
+                scoreLblStatus.innerText = "CRITERIA REGRESSION UNMET";
+                scoreLblStatus.style.color = "var(--danger)";
+            }
+
+            const semanticFeedbackBox = document.getElementById("semanticFeedback");
+            const systemAdviceBox = document.getElementById("systemAdvice");
+
+            if (ratioMatchesValue >= 0.7) {
+                semanticFeedbackBox.innerText = `High contextual vocabulary match verified (${verifiedMatchesCount}/${keywordsList.length} parameters mapped successfully).`;
+                systemAdviceBox.innerText = "Your submission patterns match elite production architectures. Maintain current alignment thresholds.";
+            } else {
+                const missedTokens = keywordsList.filter(t => !userInputText.includes(t.toLowerCase()));
+                semanticFeedbackBox.innerText = `Partial structural deviation identified. Missing baseline tokens: [ ${missedTokens.join(", ")} ].`;
+                systemAdviceBox.innerText = "Reinforce core components using the specialized academic paths below.";
+            }
+
+            // Map standard sector tags to specialized curriculum keys expected by course.html
+            const sectorToCourseIdMap = {
+                "sector-01": "Java-8-JVM",
+                "sector-02": "DB-BTree",
+                "sector-09": "Java-Scalability"
+            };
+            const courseIdParam = sectorToCourseIdMap[currentActiveSectorKey] || currentActiveSectorKey;
+
+            const coursesContainer = document.getElementById("courseRecommendationsContainer");
+            coursesContainer.innerHTML = ""; 
+            
+            currentSector.courses.forEach(item => {
+                const cardBlock = document.createElement("div");
+                cardBlock.className = "course-card";
+                cardBlock.innerHTML = `
+                    <div>
+                        <h6>${item.title}</h6>
+                        <p>${item.desc}</p>
+                    </div>
+                    <a href="course-view.html?courseId=${courseIdParam}&score=${finalResultScore}" class="course-link">Initialize Track ↗</a>
+                `;
+                coursesContainer.appendChild(cardBlock);
+            });
+
             document.getElementById("telemetryFeedbackPanel").style.display = "block";
+            document.getElementById("telemetryFeedbackPanel").scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     </script>
-</head>
-<body bgcolor="#f4f6f9" text="#222222">
-
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Asynchronous AI Mock Panels & Real-Time Articulation Analytics</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
-    </header>
-    <br>
-
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="mock.html"><font color="#3b82f6" face="Arial"><b>Mock Interviews</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="aptitude.html"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="coding.html"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
-    </nav>
-    <br>
-
-    <table width="100%" cellpadding="10" cellspacing="0" border="0">
-        
-        <tr>
-            <td>
-                <table width="100%" cellpadding="0" cellspacing="8" border="0">
-                    <tr>
-                        <td width="20%">
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-01', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">01. Java Backend</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Memory Architecture</font>
-                            </div>
-                        </td>
-                        <td width="20%">
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-02', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">02. DB Query Tuning</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">B-Tree Optimization</font>
-                            </div>
-                        </td>
-                        <td width="20%">
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-03', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">03. System Design</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">FCM Notification Scales</font>
-                            </div>
-                        </td>
-                        <td width="20%">
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-04', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">04. HR Behavioral</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">STAR Conflict Models</font>
-                            </div>
-                        </td>
-                        <td width="20%">
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-05', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">05. Android SDK</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Activity Lifecycle States</font>
-                            </div>
-                        </td>
-                    </tr>
-                    
-                    <tr>
-                        <td>
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-06', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">06. Algorithms</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Graph Complexities</font>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-07', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">07. Cyber Security</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Kerberos Auth Protocols</font>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-08', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">08. Machine Learning</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Generative Formulations</font>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-09', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">09. Systems Execution</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Asynchronous Threading</font>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="domain-card" style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 15px; border-radius: 4px; cursor: pointer; text-align: center; height: 60px;" onclick="activateDomainSession('sector-10', this)">
-                                <b><font face="Arial" size="2" color="#0f172a">10. Cloud Architectures</font></b><br>
-                                <font face="Arial" size="1" color="#64748b">Sync Conflict Resolution</font>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-
-        <tr id="interviewWorkspaceRow" style="display: none;">
-            <td style="padding-top: 15px;">
-                <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                    <tr>
-                        <td>
-                            
-                            <table width="100%" cellpadding="8" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#cbd5e1">
-                                <tr>
-                                    <td>
-                                        <h3 id="mockTitleHeading" style="margin:0;"><font color="#0f172a" face="Arial">Session Title Template</font></h3>
-                                        <font id="interviewerName" face="Arial" size="2" color="#475569">Assigned Panelist: System Node Instance</font>
-                                    </td>
-                                    <td align="right" valign="top">
-                                        <b><font id="mockIdLabel" face="Courier New" size="1" color="#1e3a8a">SESSION INTERVIEW HASH: MOCK-PLACEHOLDER</font></b>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <table width="100%" cellpadding="0" cellspacing="10" border="0">
-                                <tr>
-                                    <td width="50%" bgcolor="#0f172a" height="180" align="center" style="border-radius: 4px; border: 2px solid #334155;">
-                                        <br><br>
-                                        <font color="#38bdf8" face="Arial" size="4"><b>AI INTERVIEWER NODE</b></font><br>
-                                        <font color="#94a3b8" face="Courier New" size="2">Video Stream Rendering Active</font><br><br>
-                                        <table bgcolor="#1e293b" cellpadding="4" style="border-radius:3px;">
-                                            <tr><td><font color="#34d399" face="Arial" size="1">TRANSCRIPTION DATA SYNCHRONIZED</font></td></tr>
-                                        </table>
-                                    </td>
-
-                                    <td width="50%" bgcolor="#1e293b" height="180" align="center" style="border-radius: 4px; border: 2px solid #475569;">
-                                        <br><br>
-                                        <font color="#ffffff" face="Arial" size="4"><b>CANDIDATE VIEWPORT</b></font><br>
-                                        <div id="streamStatusIndicator"><font color="#94a3b8" face="Courier New" size="2">Standby Mode (Awaiting Feed Start)</font></div>
-                                        <br>
-                                        <input type="button" value="Initialize Video & Mic Grid" onclick="toggleMediaStream()" style="padding:6px 12px; background-color:#3b82f6; color:white; border:none; font-weight:bold; cursor:pointer; border-radius:3px; font-size:11px;">
-                                    </td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#fffbeb" border="1" bordercolor="#fef3c7" style="border-radius:4px;">
-                                <tr>
-                                    <td>
-                                        <b><font face="Arial" size="2" color="#92400e">Dynamic Prompt Question:</font></b>
-                                        <p id="promptQuestionText" style="font-size:14px; color:#78350f; line-height:1.6; margin-top:5px; margin-bottom:10px;"></p>
-                                        <font id="aiTipsText" face="Arial" size="1" color="#b45309"></font>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <h4><font color="#0f172a" face="Arial">Formulate Your Verbal/Text Response Frame:</font></h4>
-                            <textarea id="answerInputMatrix" rows="6" style="width:98%; padding:12px; font-family:Arial, sans-serif; font-size:13px; line-height:1.5; border:1px solid #cbd5e1; resize:none;" placeholder="Type your structured engineering response validation criteria here..."></textarea>
-                            <br><br>
-
-                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td align="left">
-                                        <input type="button" value="Lock and Submit Response to Evaluation Core" onclick="submitMockResponse()" style="padding:12px 24px; background-color:#10b981; color:white; border:none; font-weight:bold; cursor:pointer; border-radius:4px;">
-                                    </td>
-                                    <td align="right">
-                                        <font face="Arial" size="2" color="#64748b">Evaluation Threshold Status: </font>
-                                        <span id="targetMetricLabel" style="background-color:#e0f2fe; color:#0369a1; padding:4px 8px; font-weight:bold; font-family:Courier New; font-size:12px; border-radius:3px;">Threshold</span>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br><br>
-
-                            <div id="telemetryFeedbackPanel" style="display: none; border: 1px solid #bbf7d0; background-color: #f0fdf4; padding: 22px; border-radius: 4px;">
-                                <h4><font color="#166534" face="Arial">AI Evaluation Result Telemetry Loaded</font></h4>
-                                <hr color="#bbf7d0">
-                                <table width="100%" cellpadding="8" cellspacing="0" border="0">
-                                    <tr>
-                                        <td width="25%"><b><font face="Arial" size="2" color="#14532d">Computed Articulation Score:</font></b></td>
-                                        <td><font face="Courier New" size="2" color="#166534"><b>88.4% Match [SUCCESS BOUNDARY RECOVERY MET]</b></font></td>
-                                    </tr>
-                                    <tr>
-                                        <td><b><font face="Arial" size="2" color="#14532d">Semantic Keywords Parsed:</font></b></td>
-                                        <td><font face="Courier New" size="2" color="#166534">Structural logic parameters verified, validation criteria loops addressed accurately.</font></td>
-                                    </tr>
-                                    <tr>
-                                        <td valign="top"><b><font face="Arial" size="2" color="#14532d">System Struct Recommendation:</font></b></td>
-                                        <td><font face="Arial" size="2" color="#475569">Your articulation score matches baseline requirements for premium tier industry evaluation. Core structures were framed flawlessly without runtime logical regressions.</font></td>
-                                    </tr>
-                                </table>
-                            </div>
-
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-    <br>
-
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Video Evaluation Sandboxes</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Biometric telemetry processing pipelines mapped under index credential mapping reference: <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </footer>
-
 </body>
 </html>

@@ -4,185 +4,489 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Infrastructure Support - Smart Interview Portal</title>
-    <script>
-        // Security Check: Block unauthorized direct views without an active session
-        if (sessionStorage.getItem("userLoggedIn") !== "true") {
-            window.location.href = "login.html";
+    <style>
+        :root {
+            /* Premium Luxury Tech Palette - Light Mode */
+            --bg-master: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.75);
+            --text-main: #0f172a;
+            --text-muted: #334155;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-accent: #3b82f6;
+            --primary-light: #eff6ff;
+            --success-color: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.12);
+            --border-color: #e2e8f0;
+            --input-focus: #cbd5e1;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.08);
+            
+            --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            
+            --gradient-hero: linear-gradient(135deg, #e0e7ff 0%, #eff6ff 50%, #f4f6f9 100%);
+            --gradient-sidebar: linear-gradient(145deg, #0f172a, #1e293b);
         }
 
-        // Action Trigger for Form Submission Simulation
+        /* Balanced Low-Contrast Dark Mode Matrix */
+        [data-theme="dark"] {
+            --bg-master: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-glass: rgba(30, 41, 59, 0.75);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
+            --primary: #60a5fa;
+            --primary-accent: #3b82f6;
+            --primary-light: rgba(59, 130, 246, 0.12);
+            --success-color: #34d399;
+            --success-glow: rgba(52, 211, 153, 0.15);
+            --border-color: #334155;
+            --input-focus: #475569;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.2);
+            --shadow-md: 0 10px 25px -5px rgba(0,0,0,0.3);
+            --shadow-lg: 0 20px 40px -15px rgba(0,0,0,0.4);
+            
+            --gradient-hero: linear-gradient(135deg, #1e1e38 0%, #111827 60%, #0f172a 100%);
+            --gradient-sidebar: linear-gradient(145deg, #131c2e, #0f172a);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-master); color: var(--text-main); transition: var(--transition-smooth); padding-bottom: 50px; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+
+        @keyframes revealLayout {
+            0% { opacity: 0; transform: translateY(25px); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes dynamicPulse {
+            0% { transform: scale(0.98); opacity: 0.8; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.98); opacity: 0.8; }
+        }
+        
+        .animate-reveal { animation: revealLayout 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Enterprise Corporate Header Alignment */
+        .portal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 50px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+        .header-title-centered { text-align: center; }
+        .header-title-centered h1 { font-size: 24px; color: var(--text-main); font-weight: 800; letter-spacing: -0.5px; transition: var(--transition-smooth); }
+        .header-title-centered h3 { font-size: 12px; color: var(--text-light); font-weight: 600; margin-top: 3px; text-transform: uppercase; letter-spacing: 1.5px; }
+        .header-meta-right { text-align: right; }
+        .header-meta-right h3 { color: var(--primary-accent); font-size: 16px; font-weight: 700; transition: var(--transition-smooth); }
+        .header-meta-right p { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+        /* Sticky Navigation Architecture Frame */
+        .portal-nav {
+            background: #0f172a;
+            padding: 0 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li a {
+            display: block;
+            padding: 18px 16px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--primary-accent);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+        .nav-links li a:hover::after, .nav-links li.active a::after { width: 80%; }
+        .nav-links li a:hover, .nav-links li.active a { color: #ffffff; background: rgba(255, 255, 255, 0.03); }
+        
+        .nav-controls { display: flex; align-items: center; }
+        .theme-btn { 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid #334155; 
+            color: #f8fafc; 
+            padding: 8px 16px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: var(--transition-smooth); 
+        }
+        .theme-btn:hover { background: #ffffff; color: #0f172a; border-color: #ffffff; transform: translateY(-1px); }
+
+        .main-container { max-width: 1300px; margin: 40px auto; padding: 0 24px; }
+
+        /* Asymmetric Split Columns System Structure */
+        .contact-grid-workspace {
+            display: grid;
+            grid-template-columns: 6fr 4fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Left Column: Interactive Form Card Workspace */
+        .form-luxury-card {
+            background: var(--bg-surface);
+            padding: 45px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-smooth);
+        }
+        .form-luxury-card h3 { font-size: 24px; font-weight: 800; color: var(--text-main); margin-bottom: 10px; letter-spacing: -0.5px; transition: var(--transition-smooth); }
+        .form-luxury-card p { font-size: 14px; color: var(--text-light); margin-bottom: 30px; line-height: 1.6; transition: var(--transition-smooth); }
+        
+        .form-group-stack { display: flex; flex-direction: column; gap: 24px; }
+        .field-element-block { display: flex; flex-direction: column; gap: 8px; }
+        .field-element-block label { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; transition: var(--transition-smooth); }
+        
+        /* Premium Floating Input Fields Styling */
+        .input-premium-control, .select-premium-control, .textarea-premium-control {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 14px;
+            background: var(--bg-master);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .input-premium-control[readonly] { background: var(--primary-light); color: var(--text-muted); cursor: not-allowed; font-weight: 500; }
+        .input-premium-control:focus, .select-premium-control:focus, .textarea-premium-control:focus {
+            border-color: var(--primary-accent);
+            background: var(--bg-surface);
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+        
+        /* Styled Telemetry Radio Selection Track Rows */
+        .radio-telemetry-row { display: flex; gap: 20px; align-items: center; margin-top: 5px; }
+        .radio-option-node { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+        .radio-option-node input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary-accent); cursor: pointer; }
+
+        .btn-dispatch-submit {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            transition: var(--transition-bounce);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn-dispatch-submit:hover {
+            background: var(--primary-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(59,130,246,0.3);
+        }
+        [data-theme="dark"] .btn-dispatch-submit { background: var(--primary-accent); }
+        [data-theme="dark"] .btn-dispatch-submit:hover { background: #2563eb; }
+
+        /* Right Side: Informational Directory Meta Stacks */
+        .directory-sidebar-stack { display: flex; flex-direction: column; gap: 30px; }
+        
+        .directory-premium-panel {
+            background: var(--gradient-sidebar);
+            padding: 40px;
+            border-radius: 24px;
+            color: #ffffff;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-smooth);
+        }
+        [data-theme="dark"] .directory-premium-panel { background: var(--bg-surface); border: 1px solid var(--border-color); }
+        
+        .directory-premium-panel h3 { font-size: 20px; font-weight: 800; margin-bottom: 12px; color: #ffffff; letter-spacing: -0.3px; }
+        [data-theme="dark"] .directory-premium-panel h3 { color: var(--primary); }
+        .directory-premium-panel p.subtitle-span { color: #94a3b8; font-size: 13.5px; margin-bottom: 25px; line-height: 1.5; }
+        
+        .meta-group-block { margin-bottom: 25px; }
+        .meta-group-block h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-accent); margin-bottom: 8px; }
+        .meta-group-block p { font-size: 14px; color: #cbd5e1; line-height: 1.6; }
+        [data-theme="dark"] .meta-group-block p { color: var(--text-muted); }
+
+        /* Channels Icon Table-Free Flow rows */
+        .channel-stream-list { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        .channel-stream-item { display: flex; align-items: center; gap: 15px; font-size: 14px; color: #e2e8f0; }
+        [data-theme="dark"] .channel-stream-item { color: var(--text-muted); }
+        .channel-icon-bullet { background: rgba(255,255,255,0.08); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 16px; }
+        [data-theme="dark"] .channel-icon-bullet { background: var(--primary-light); }
+
+        /* Dynamic Telemetry Status Panel */
+        .telemetry-health-status {
+            background: var(--bg-surface);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+        .status-badge-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--success-glow);
+            color: var(--success-color);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            animation: dynamicPulse 3s ease infinite;
+        }
+        .telemetry-health-status h4 { font-size: 18px; font-weight: 800; margin-top: 15px; color: var(--text-main); transition: var(--transition-smooth); }
+        .telemetry-health-status p { font-size: 12px; color: var(--text-light); margin-top: 4px; transition: var(--transition-smooth); }
+
+        /* Footer Return Console Frame */
+        .action-console-footer { text-align: center; margin-top: 50px; padding-top: 40px; border-top: 1px solid var(--border-color); transition: var(--transition-smooth); }
+        .btn-console-anchor {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 14px 36px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition-bounce);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn-console-anchor:hover {
+            background: var(--primary-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59,130,246,0.2);
+        }
+        [data-theme="dark"] .btn-console-anchor { background: var(--primary-accent); }
+
+        .footer-copyright-note { margin-top: 30px; }
+        .footer-copyright-note p { font-size: 12.5px; color: var(--text-muted); transition: var(--transition-smooth); }
+        .footer-copyright-note span { font-size: 11px; color: var(--text-light); display: block; margin-top: 4px; transition: var(--transition-smooth); }
+    </style>
+</head>
+<body>
+
+    <script>
+        if (sessionStorage.getItem("userLoggedIn") !== "true") { window.location.href = "login.html"; }
+    </script>
+
+    <header class="portal-header">
+        <div class="header-logo-side">
+            <img src="logo.png" alt="Portal Logo" width="60" onerror="this.style.display='none'">
+        </div>
+        <div class="header-title-centered">
+            <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+            <h3>Support Infrastructure & Help Desk Matrix</h3>
+        </div>
+        <div class="header-meta-right">
+            <h3 id="liveHeaderUsername">Krishna Priya</h3>
+            <p>Register No: <b id="liveHeaderRollNo">23ITXXX</b></p>
+        </div>
+    </header>
+
+    <nav class="portal-nav">
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="#">Mock Interviews</a></li>
+            <li><a href="#">Aptitude Tests</a></li>
+            <li><a href="#">Coding Practice</a></li>
+            <li><a href="#">Resume Builder</a></li>
+            <li><a href="#">Reports</a></li>
+            <li><a href="about.html">About</a></li>
+            <li class="active"><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-controls">
+            <button class="theme-btn" id="themeTogglerDevice" onclick="executeThemeToggleLoop()">Dark Mode</button>
+        </div>
+    </nav>
+
+    <main class="main-container animate-reveal">
+        <div class="contact-grid-workspace">
+            
+            <section class="form-luxury-card">
+                <h3>Log an Infrastructure Support Ticket</h3>
+                <p>Encountering runtime logic errors, terminal bugs, or profile sync issues? Query our help desk grid directory instantly.</p>
+                
+                <form onsubmit="handleContactSubmit(event)">
+                    <div class="form-group-stack">
+                        
+                        <div class="field-element-block">
+                            <label>Registered Student Name</label>
+                            <input type="text" class="input-premium-control" id="liveFormUsername" value="Krishna Priya" required readonly>
+                        </div>
+
+                        <div class="field-element-block">
+                            <label>Target Infrastructure Component</label>
+                            <select class="select-premium-control" required>
+                                <option value="SIP004">SIP004 • Algorithmic Code Terminals</option>
+                                <option value="SIP001">SIP001 • Dynamic Resume Builder</option>
+                                <option value="SIP002">SIP002 • HR Simulation Framework</option>
+                                <option value="SIP009">Database Matrix / Identity Management</option>
+                                <option value="SIP012">General Corporate Drive Inquiries</option>
+                            </select>
+                        </div>
+
+                        <div class="field-element-block">
+                            <label>Telemetry Urgency Parameters</label>
+                            <div class="radio-telemetry-row">
+                                <label class="radio-option-node">
+                                    <input type="radio" name="priority" checked>
+                                    <span>Routine Sync Flow</span>
+                                </label>
+                                <label class="radio-option-node">
+                                    <input type="radio" name="priority">
+                                    <span>Critical System Lock Fault</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="field-element-block">
+                            <label>Adversarial Problem Description</label>
+                            <textarea class="textarea-premium-control" rows="6" placeholder="Provide clear crash logs, compiler trace statements, or system pipeline context contextually..." required></textarea>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn-dispatch-submit">Dispatch Support Matrix Ticket</button>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+            <aside class="directory-sidebar-stack">
+                
+                <div class="directory-premium-panel">
+                    <h3>Corporate Hub Directories</h3>
+                    <p class="subtitle-span">Direct organizational routing connections for immediate optimization checks.</p>
+                    
+                    <div class="meta-group-block">
+                        <h4>Global Enterprise HQ</h4>
+                        <p>
+                            Smart Interview Preparation Portal Inc.<br>
+                            Building Tech-7, Silicon Run Enclave<br>
+                            Block Grid Suite 404, Tech Park 641001<br>
+                            Tamil Nadu, India
+                        </p>
+                    </div>
+
+                    <div class="meta-group-block">
+                        <h4>Direct Infrastructure Channels</h4>
+                        <div class="channel-stream-list">
+                            <div class="channel-stream-item">
+                                <div class="channel-icon-bullet">📞</div>
+                                <div><b>System Line:</b> +91 9876543210</div>
+                            </div>
+                            <div class="channel-stream-item">
+                                <div class="channel-icon-bullet">✉️</div>
+                                <div><b>Gateway Mail:</b> support@smartinterview.com</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="meta-group-block" style="margin-bottom:0;">
+                        <h4>Operational Run Times</h4>
+                        <p>
+                            Automated processing arrays run 24/7/365 continuous loops.<br>
+                            Engineering human assistance cycle: &lt; 2 Hours.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="telemetry-health-status">
+                    <div class="status-badge-container">
+                        <span style="font-size: 8px; margin-right: 2px;">🟢</span> System Health Status
+                    </div>
+                    <h4>All Services Fully Operational</h4>
+                    <p>Response Telemetry Latency: 14ms • Zero Fault Drops</p>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <section class="action-console-footer">
+            <button class="btn-console-anchor" onclick="location.href='index.html'">← Return to Command Dashboard Instance</button>
+            
+            <div class="footer-copyright-note">
+                <p>© 2026 Smart Interview Preparation Portal • Secure Administration System Architecture</p>
+                <span>Architecture verified and deployed under index parameter: <b id="liveFooterStudentStamp">Guest Console</b></span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Extraction Identity Session Binding
+        const retrievedUsername = sessionStorage.getItem("sessionUsername") || "Krishna Priya";
+        const retrievedRollNo = sessionStorage.getItem("sessionRollNo") || "23ITXXX";
+
+        document.getElementById("liveHeaderUsername").innerText = retrievedUsername;
+        document.getElementById("liveHeaderRollNo").innerText = retrievedRollNo;
+        document.getElementById("liveFormUsername").value = retrievedUsername;
+        document.getElementById("liveFooterStudentStamp").innerText = retrievedUsername + " (" + retrievedRollNo + ")";
+
+        // Action Trigger for Form Submission Automation
         function handleContactSubmit(event) {
             event.preventDefault();
-            alert("Ticket successfully logged! Support engineering teams will analyze your query telemetry loop.");
+            alert("Ticket successfully logged! Support engineering teams will analyze the query telemetry loop.");
             window.location.href = "index.html";
         }
+
+        // Light/Dark Theme Matrix Toggle Loop Logic
+        function executeThemeToggleLoop() {
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            
+            if (bodyNode.getAttribute("data-theme") === "dark") {
+                bodyNode.removeAttribute("data-theme");
+                localStorage.setItem("portalTheme", "light");
+                toggler.innerText = "Dark Mode";
+            } else {
+                bodyNode.setAttribute("data-theme", "dark");
+                localStorage.setItem("portalTheme", "dark");
+                toggler.innerText = "Light Mode";
+            }
+        }
+
+        // Maintain State Routing Continuity Rules
+        window.addEventListener("DOMContentLoaded", () => {
+            const savedTheme = localStorage.getItem("portalTheme");
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            
+            if (savedTheme === "dark") {
+                bodyNode.setAttribute("data-theme", "dark");
+                if (toggler) toggler.innerText = "Light Mode";
+            }
+        });
     </script>
-</head>
-<body bgcolor="#f4f6f9" text="#222222">
-
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Support Infrastructure & Help Desk Matrix</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
-    </header>
-    <br>
-
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#3b82f6" face="Arial"><b>Contact</b></font></a>
-                </td>
-            </tr>
-        </table>
-    </nav>
-    <br>
-
-    <section>
-        <table width="100%" cellpadding="20" cellspacing="0" border="0">
-            <tr>
-                <td width="60%" valign="top">
-                    <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-                        <tr>
-                            <td>
-                                <h3><font color="#1e3a8a" face="Arial">Log an Infrastructure Support Ticket</font></h3>
-                                <p><font face="Arial" size="2" color="#64748b">Encountering runtime logic errors, terminal bugs, or profile sync issues? Query our help desk grid directly.</font></p>
-                                <hr color="#cbd5e1"><br>
-                                
-                                <form onsubmit="handleContactSubmit(event)">
-                                    <table cellpadding="8" cellspacing="0" width="100%">
-                                        <tr>
-                                            <td width="30%"><b><font face="Arial" size="2">Registered Name:</font></b></td>
-                                            <td><input type="text" size="40" value="Krishna Priya" required readonly style="background-color: #f1f5f9; border: 1px solid #cbd5e1;"></td>
-                                        </tr>
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Target Component:</font></b></td>
-                                            <td>
-                                                <select style="width: 290px; padding: 4px;">
-                                                    <option>SIP004 • Algorithmic Code Terminals</option>
-                                                    <option>SIP001 • Dynamic Resume Builder</option>
-                                                    <option>SIP002 • HR Simulation Framework</option>
-                                                    <option>Database Matrix / Identity Management</option>
-                                                    <option>General Corporate Drive Inquiries</option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Telemetry Urgency:</font></b></td>
-                                            <td>
-                                                <input type="radio" name="priority" checked> <font face="Arial" size="2">Routine Sync</font> &nbsp;&nbsp;
-                                                <input type="radio" name="priority"> <font face="Arial" size="2">Critical System Lock</font>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td valign="top"><b><font face="Arial" size="2">Problem Description:</font></b></td>
-                                            <td>
-                                                <textarea rows="6" cols="45" placeholder="Provide detailed crash parameters, error code logs, or system context..." required></textarea>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td></td>
-                                            <td>
-                                                <br>
-                                                <input type="submit" value="Dispatch Support Matrix Ticket" style="padding: 12px 22px; background-color: #1e3a8a; color: white; border: none; font-weight: bold; cursor: pointer;">
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </form>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-
-                <td width="40%" valign="top" style="padding-left: 20px;">
-                    <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#0f172a" border="0" style="color: #ffffff;">
-                        <tr>
-                            <td>
-                                <h3><font color="#3b82f6" face="Arial">Corporate Hub Directories</font></h3>
-                                <p><font color="#94a3b8" face="Arial" size="2">Direct organizational routing connections for immediate verification tracks.</font></p>
-                                <hr color="#1e293b"><br>
-
-                                <h4><font color="#ffffff" face="Arial">Global Enterprise HQ</font></h4>
-                                <p><font color="#cbd5e1" face="Arial" size="2">
-                                    Smart Interview Preparation Portal Inc.<br>
-                                    Building Tech-7, Silicon Run Enclave<br>
-                                    Block Grid Suite 404, Tech Park 641001<br>
-                                    Tamil Nadu, India
-                                </font></p>
-                                <br>
-
-                                <h4><font color="#ffffff" face="Arial">Direct Infrastructure Channels</font></h4>
-                                <table width="100%" cellpadding="6" cellspacing="0" border="0">
-                                    <tr>
-                                        <td>📞</td>
-                                        <td><font color="#cbd5e1" face="Arial" size="2"><b>System Lines:</b> +91 9876543210</font></td>
-                                    </tr>
-                                    <tr>
-                                        <td>✉️</td>
-                                        <td><font color="#cbd5e1" face="Arial" size="2"><b>Gateway Mail:</b> support@smartinterview.com</font></td>
-                                    </tr>
-                                </table>
-                                <br>
-
-                                <h4><font color="#ffffff" face="Arial">Operational Run Times</font></h4>
-                                <p><font color="#94a3b8" face="Arial" size="2">
-                                    Automated processing arrays run 24/7/365.<br>
-                                    Engineering support response cycle: &lt; 2 Hours.
-                                </font></p>
-                            </td>
-                        </tr>
-                    </table>
-                    <br>
-
-                    <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-                        <tr>
-                            <td align="center" bgcolor="#f0fdf4">
-                                <b><font color="#166534" face="Arial" size="2">🟢 SYSTEM HEALTH STATUS</font></b>
-                                <h4><font color="#14532d" face="Arial">All Services Fully Operational</font></h4>
-                                <p><font color="#15803d" face="Arial" size="1">Response Telemetry Latency: 14ms</font></p>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
-
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure System Environment</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Architecture managed and deployed by <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </footer>
-
 </body>
 </html>

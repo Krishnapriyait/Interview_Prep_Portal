@@ -3,212 +3,678 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Analytics & Diagnostic Reports</title>
+    <title>SIP007 - Performance Analytics & Diagnostic Reports Dashboard</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            --warning-bg: #fffbeb;
+            --warning-border: #fef3c7;
+            --warning-text: #b45309;
+            --border-color: #e2e8f0;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Professional Premium Header */
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 40px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            background: #f1f5f9;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .brand-title h3 {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .user-profile-badge {
+            background: #f1f5f9;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .user-profile-badge h3 {
+            font-size: 14px;
+            color: #1e3a8a;
+            font-weight: 600;
+        }
+
+        .user-profile-badge p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Navigation Systems Structure */
+        nav {
+            background-color: #0f172a;
+            padding: 0 40px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 16px 20px;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links a.active {
+            color: #3b82f6;
+            background-color: rgba(255, 255, 255, 0.08);
+            font-weight: 600;
+            border-bottom: 3px solid #3b82f6;
+        }
+
+        /* Workspace Core Component Layout Layout */
+        main {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Metric Analytics Grid Matrices */
+        .analytics-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .metric-card.compilation::before { background-color: var(--success); }
+        .metric-card.aptitude::before { background-color: var(--primary); }
+        .metric-card.behavioral::before { background-color: #d97706; }
+        .metric-card.placement::before { background-color: #7e22ce; }
+
+        .metric-card h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .metric-card h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .metric-card p {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Dual Section Column Architectures */
+        .split-dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 968px) {
+            .split-dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .panel-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .panel-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Dynamic Real-time Custom Performance Sliders */
+        .skill-progress-container {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .skill-item-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .skill-meta-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .progress-track-bar {
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-fill-vector {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%; /* Populated dynamically by script architecture */
+        }
+
+        /* Insights Cards Components Layout */
+        .insights-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .insight-alert-item {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border-left: 4px solid transparent;
+        }
+
+        .insight-alert-item.strength {
+            background-color: var(--success-bg);
+            border-color: var(--success);
+            color: #14532d;
+        }
+
+        .insight-alert-item.warning {
+            background-color: var(--danger-bg);
+            border-color: var(--danger);
+            color: #9f1239;
+        }
+
+        .insight-alert-item h5 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .insight-alert-item p {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Interactive Ledger Log Table Interfaces */
+        .interactive-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-controller {
+            padding: 8px 14px;
+            font-size: 13.5px;
+            border-radius: var(--radius-md);
+            border: 1px solid #cbd5e1;
+            width: 280px;
+            transition: var(--transition);
+        }
+
+        .search-controller:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .table-responsive-box {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .ledger-table-data {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        .ledger-table-data th {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 14px 16px;
+            font-weight: 600;
+        }
+
+        .ledger-table-data td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: #334155;
+        }
+
+        .ledger-table-data tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ledger-table-data tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Badge Customization Rules */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.passed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.pending {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Corporate Footer Matrix */
+        footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 30px;
+            text-align: center;
+            margin-top: 40px;
+            box-shadow: 0 -1px 3px rgba(0,0,0,0.02);
+        }
+
+        .btn-return-dashboard {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 24px;
+            font-size: 13.5px;
+            font-weight: 600;
+            background-color: #0f172a;
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 15px;
+        }
+
+        .btn-return-dashboard:hover {
+            background-color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        footer p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
     <script>
-        // Security Check: Guard rail blocking view access if user session isn't true
+        // Security Verification Check Guard Frame
         if (sessionStorage.getItem("userLoggedIn") !== "true") {
             window.location.href = "login.html";
         }
+
+        // Hydrate metrics processing and run slider allocations on document frame ready
+        window.onload = function() {
+            compileTelemetryMatrixData();
+            animateProgressBars();
+        };
+
+        // Simulated Real-Time Metric Fetching and Evaluation Layer
+        function compileTelemetryMatrixData() {
+            // Context fallbacks map elements directly if profile metadata registers successfully
+            const targetName = sessionStorage.getItem("currentUserName") || "Krishna Priya";
+            const targetRegNo = sessionStorage.getItem("currentUserRegNo") || "23ITXXX";
+            
+            document.getElementById("uiProfileBadgeName").innerText = targetName;
+            document.getElementById("uiProfileBadgeRegNo").innerText = targetRegNo;
+            document.getElementById("uiFooterSignatureBlock").innerText = `${targetName} (${targetRegNo})`;
+        }
+
+        // Animate fill states matching target index tracking benchmarks
+        function animateProgressBars() {
+            setTimeout(() => {
+                document.getElementById("fillDSA").style.width = "95%";
+                document.getElementById("fillDP").style.width = "72%";
+                document.getElementById("fillSQL").style.width = "88%";
+            }, 150);
+        }
+
+        // Instant ledger row filtering framework
+        function filterLedgerRows() {
+            const query = document.getElementById("tableSearchInput").value.toLowerCase();
+            const rows = document.querySelectorAll("#ledgerTableBody tr");
+
+            rows.forEach(row => {
+                const textContent = row.textContent.toLowerCase();
+                if (textContent.includes(query)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
     </script>
 </head>
-<body bgcolor="#f4f6f9" text="#222222">
+<body>
 
     <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Performance Intelligence & Telemetry Analytics</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
+        <div class="header-container">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <img src="logo.png" alt="SIP Portal" width="50" onerror="this.style.display='none'">
+                </div>
+                <div class="brand-title">
+                    <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+                    <h3>Performance Intelligence & Telemetry Analytics</h3>
+                </div>
+            </div>
+            <div class="user-profile-badge">
+                <h3 id="uiProfileBadgeName">Krishna Priya</h3>
+                <p>Register No: <span id="uiProfileBadgeRegNo">23ITXXX</span></p>
+            </div>
+        </div>
     </header>
-    <br>
 
     <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="reports.html"><font color="#3b82f6" face="Arial"><b>Reports</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="#">Mock Interviews</a>
+            <a href="#">Aptitude Tests</a>
+            <a href="#">Coding Practice</a>
+            <a href="#">Resume Builder</a>
+            <a href="reports.html" class="active">Reports</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
     </nav>
-    <br>
 
-    <section>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td colspan="4" bgcolor="#f8fafc">
-                    <h3><font color="#0f172a" face="Arial">Executive Readiness Diagnostic Summary</font></h3>
-                    <p><font color="#64748b" face="Arial" size="2">Aggregated metrics evaluating active compilation accuracy, articulation index values, and system design capability scores.</font></p>
-                </td>
-            </tr>
-            <tr>
-                <td width="25%" bgcolor="#f0fdf4" align="center" style="border: 1px solid #bbf7d0;">
-                    <p><b><font color="#166534" face="Arial" size="2">CODING COMPILATION RATE</font></b></p>
-                    <h2><font color="#14532d" face="Arial">91.4%</font></h2>
-                    <p><font color="#15803d" face="Arial" size="1"><b>Target Metric: >85.0%</b></font></p>
-                </td>
-                <td width="25%" bgcolor="#eff6ff" align="center" style="border: 1px solid #bfdbfe;">
-                    <p><b><font color="#1e40af" face="Arial" size="2">QUANTITATIVE APTITUDE INDEX</font></b></p>
-                    <h2><font color="#1e3a8a" face="Arial">78.5%</font></h2>
-                    <p><font color="#2563eb" face="Arial" size="1"><b>Target Metric: >75.0%</b></font></p>
-                </td>
-                <td width="25%" bgcolor="#fffbeb" align="center" style="border: 1px solid #fef3c7;">
-                    <p><b><font color="#92400e" face="Arial" size="2">HR BEHAVIORAL MATRIX</font></b></p>
-                    <h2><font color="#78350f" face="Arial">88.0%</font></h2>
-                    <p><font color="#d97706" face="Arial" size="1"><b>Target Metric: >80.0%</b></font></p>
-                </td>
-                <td width="25%" bgcolor="#faf5ff" align="center" style="border: 1px solid #e9d5ff;">
-                    <p><b><font color="#6b21a8" face="Arial" size="2">OVERALL PLACEMENT RANK</font></b></p>
-                    <h2><font color="#581c87" face="Arial">Top 4%</font></h2>
-                    <p><font color="#7e22ce" face="Arial" size="1"><b>Tier-1 Core Category</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+    <main>
+        
+        <section class="analytics-summary-grid">
+            <div class="metric-card compilation">
+                <h4>Coding Compilation Rate</h4>
+                <h2>91.4%</h2>
+                <p style="color: #16a34a;">Target Metric: &gt;85.0%</p>
+            </div>
+            
+            <div class="metric-card aptitude">
+                <h4>Quantitative Aptitude Index</h4>
+                <h2>78.5%</h2>
+                <p style="color: #2563eb;">Target Metric: &gt;75.0%</p>
+            </div>
+            
+            <div class="metric-card behavioral">
+                <h4>HR Behavioral Matrix</h4>
+                <h2>88.0%</h2>
+                <p style="color: #d97706;">Target Metric: &gt;80.0%</p>
+            </div>
+            
+            <div class="metric-card placement">
+                <h4>Overall Placement Rank</h4>
+                <h2>Top 4%</h2>
+                <p style="color: #7e22ce;">Tier-1 Core Category</p>
+            </div>
+        </section>
 
-    <section>
-        <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td width="50%" valign="top">
-                    <h3><font color="#1e3a8a" face="Arial">Sub-Skill Capability Parameters</font></h3>
-                    <p><font face="Arial" size="2" color="#64748b">Iterative diagnostic run breakdowns across fundamental computational modules.</font></p>
-                    <hr color="#cbd5e1"><br>
-
-                    <table width="100%" cellpadding="6" cellspacing="0" border="0">
-                        <tr>
-                            <td><font face="Arial" size="2"><b>Data Structures & Complex Sorting</b></font></td>
-                            <td align="right"><font face="Arial" size="2" color="#16a34a"><b>95%</b></font></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" bgcolor="#e2e8f0" height="8"><table width="95%" bgcolor="#10b981" height="8"><tr><td></td></tr></table></td>
-                        </tr>
-                        <tr><td><br></td></tr>
-                        <tr>
-                            <td><font face="Arial" size="2"><b>Dynamic Programming & Memoization Matrices</b></font></td>
-                            <td align="right"><font face="Arial" size="2" color="#3b82f6"><b>72%</b></font></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" bgcolor="#e2e8f0" height="8"><table width="72%" bgcolor="#3b82f6" height="8"><tr><td></td></tr></table></td>
-                        </tr>
-                        <tr><td><br></td></tr>
-                        <tr>
-                            <td><font face="Arial" size="2"><b>Relational Databases & SQL Query Profiling</b></font></td>
-                            <td align="right"><font face="Arial" size="2" color="#16a34a"><b>88%</b></font></td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" bgcolor="#e2e8f0" height="8"><table width="88%" bgcolor="#10b981" height="8"><tr><td></td></tr></table></td>
-                        </tr>
-                    </table>
-                </td>
-
-                <td width="50%" valign="top" bgcolor="#f8fafc" style="border-left: 1px solid #e2e8f0;">
-                    <h3><font color="#0f172a" face="Arial">System Diagnostic Insights</font></h3>
-                    <p><font face="Arial" size="2" color="#64748b">Automated intelligence pointers evaluating code submissions and behavioral checks.</font></p>
-                    <hr color="#cbd5e1"><br>
-
-                    <table width="100%" cellpadding="10" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                        <tr>
-                            <td bgcolor="#f0fdf4">
-                                <b><font color="#15803d" face="Arial" size="2">💡 Architectural Strength Highlight</font></b><br>
-                                <font face="Arial" size="2" color="#14532d">Your solutions exhibit clean algorithmic runtime management. Time complexity parameters consistently score optimally against high volume edge sets.</font>
-                            </td>
-                        </tr>
-                        <tr><td></td></tr>
-                        <tr>
-                            <td bgcolor="#fff1f2">
-                                <b><font color="#b91c1c" face="Arial" size="2">⚠️ Optimization Recommendation</font></b><br>
-                                <font face="Arial" size="2" color="#9f1239">Space optimization constraints failed during large scale memoization test cycles. Focus strategy routines on reducing unnecessary variable allocations.</font>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
-
-    <section>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td>
-                    <h3><font color="#0f172a" face="Arial">Detailed Task Run Evaluation Logs</font></h3>
-                    <p><font face="Arial" size="2" color="#64748b">Comprehensive chronological metrics ledger covering recent portal verification simulations.</font></p>
+        <div class="split-dashboard-layout">
+            
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3>Sub-Skill Capability Parameters</h3>
+                    <p>Iterative diagnostic run breakdowns across fundamental computational modules.</p>
+                </div>
+                
+                <div class="skill-progress-container">
+                    <div class="skill-item-row">
+                        <div class="skill-meta-label">
+                            <span>Data Structures & Complex Sorting</span>
+                            <span style="color: var(--success);">95%</span>
+                        </div>
+                        <div class="progress-track-bar">
+                            <div id="fillDSA" class="progress-fill-vector" style="background-color: var(--success);"></div>
+                        </div>
+                    </div>
                     
-                    <table width="100%" cellpadding="12" cellspacing="0" border="1" bordercolor="#cbd5e1">
-                        <tr bgcolor="#0f172a">
-                            <th><font color="white" face="Arial" size="2">Session Hash ID</font></th>
-                            <th><font color="white" face="Arial" size="2">Module Parameter</font></th>
-                            <th><font color="white" face="Arial" size="2">Execution Timestamp</font></th>
-                            <th><font color="white" face="Arial" size="2">Raw Score</font></th>
-                            <th><font color="white" face="Arial" size="2">Verification State</font></th>
+                    <div class="skill-item-row">
+                        <div class="skill-meta-label">
+                            <span>Dynamic Programming & Memoization Matrices</span>
+                            <span style="color: var(--primary);">72%</span>
+                        </div>
+                        <div class="progress-track-bar">
+                            <div id="fillDP" class="progress-fill-vector" style="background-color: var(--primary);"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="skill-item-row">
+                        <div class="skill-meta-label">
+                            <span>Relational Databases & SQL Query Profiling</span>
+                            <span style="color: var(--success);">88%</span>
+                        </div>
+                        <div class="progress-track-bar">
+                            <div id="fillSQL" class="progress-fill-vector" style="background-color: var(--success);"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3>System Diagnostic Insights</h3>
+                    <p>Automated intelligence pointers evaluating code submissions and behavioral checks.</p>
+                </div>
+                
+                <div class="insights-wrapper">
+                    <div class="insight-alert-item strength">
+                        <h5>💡 Architectural Strength Highlight</h5>
+                        <p>Your solutions exhibit clean algorithmic runtime management. Time complexity parameters consistently score optimally against high volume edge sets.</p>
+                    </div>
+                    
+                    <div class="insight-alert-item warning">
+                        <h5>⚠️ Optimization Recommendation</h5>
+                        <p>Space optimization constraints failed during large scale memoization test cycles. Focus strategy routines on reducing unnecessary variable allocations.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel-card">
+            <div class="panel-header">
+                <h3>Detailed Task Run Evaluation Logs</h3>
+                <p>Comprehensive chronological metrics ledger covering recent portal verification simulations.</p>
+            </div>
+            
+            <div class="interactive-filter-bar">
+                <input type="text" id="tableSearchInput" class="search-controller" placeholder="🔍 Search logs by token key or module..." oninput="filterLedgerRows()">
+                <div style="font-size: 13px; color: var(--text-muted);">Showing recent transactional query evaluation tracks</div>
+            </div>
+
+            <div class="table-responsive-box">
+                <table class="ledger-table-data">
+                    <thead>
+                        <tr>
+                            <th>Session Hash ID</th>
+                            <th>Module Parameter</th>
+                            <th>Execution Timestamp</th>
+                            <th style="text-align: center;">Raw Score</th>
+                            <th style="text-align: center;">Verification State</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledgerTableBody">
+                        <tr>
+                            <td style="font-family: 'Courier New', monospace; font-weight: 600;">#SIP-99210</td>
+                            <td><b>TCS NQT Mock Aptitude Vector</b></td>
+                            <td>18-Jun-2026</td>
+                            <td align="center" style="font-weight: 700;">82 / 100</td>
+                            <td align="center"><span class="status-badge passed">Passed</span></td>
                         </tr>
                         <tr>
-                            <td align="center"><font face="Courier New" size="2">#SIP-99210</font></td>
-                            <td><b><font face="Arial" size="2">TCS NQT Mock Aptitude Vector</font></b></td>
-                            <td><font face="Arial" size="2">18-Jun-2026</font></td>
-                            <td align="center"><b><font face="Arial" size="2">82 / 100</font></b></td>
-                            <td align="center" bgcolor="#f0fdf4"><b><font color="#166534" face="Arial" size="2">PASSED</font></b></td>
+                            <td style="font-family: 'Courier New', monospace; font-weight: 600;">#SIP-98441</td>
+                            <td><b>Graph Traversal Algorithmic Core Check</b></td>
+                            <td>14-Jun-2026</td>
+                            <td align="center" style="font-weight: 700;">95 / 100</td>
+                            <td align="center"><span class="status-badge passed">Passed</span></td>
                         </tr>
                         <tr>
-                            <td align="center"><font face="Courier New" size="2">#SIP-98441</font></td>
-                            <td><b><font face="Arial" size="2">Graph Traversal Algorithmic Core Check</font></b></td>
-                            <td><font face="Arial" size="2">14-Jun-2026</font></td>
-                            <td align="center"><b><font face="Arial" size="2">95 / 100</font></b></td>
-                            <td align="center" bgcolor="#f0fdf4"><b><font color="#166534" face="Arial" size="2">PASSED</font></b></td>
+                            <td style="font-family: 'Courier New', monospace; font-weight: 600;">#SIP-97012</td>
+                            <td><b>Fintech Scalability & System Stress Set</b></td>
+                            <td>09-Jun-2026</td>
+                            <td align="center" style="font-weight: 700; color: var(--danger);">58 / 100</td>
+                            <td align="center"><span class="status-badge pending">Re-Test Pending</span></td>
                         </tr>
                         <tr>
-                            <td align="center"><font face="Courier New" size="2">#SIP-97012</font></td>
-                            <td><b><font face="Arial" size="2">Fintech Scalability & System Stress Set</font></b></td>
-                            <td><font face="Arial" size="2">09-Jun-2026</font></td>
-                            <td align="center"><b><font face="Arial" size="2">58 / 100</font></b></td>
-                            <td align="center" bgcolor="#fef2f2"><b><font color="#991b1b" face="Arial" size="2">RE-TEST PENDING</font></b></td>
+                            <td style="font-family: 'Courier New', monospace; font-weight: 600;">#SIP-95110</td>
+                            <td><b>HR Behavioral Articulation Mock</b></td>
+                            <td>02-Jun-2026</td>
+                            <td align="center" style="font-weight: 700;">88 / 100</td>
+                            <td align="center"><span class="status-badge passed">Passed</span></td>
                         </tr>
-                        <tr>
-                            <td align="center"><font face="Courier New" size="2">#SIP-95110</font></td>
-                            <td><b><font face="Arial" size="2">HR Behavioral Articulation Mock</font></b></td>
-                            <td><font face="Arial" size="2">02-Jun-2026</font></td>
-                            <td align="center"><b><font face="Arial" size="2">88 / 100</font></b></td>
-                            <td align="center" bgcolor="#f0fdf4"><b><font color="#166534" face="Arial" size="2">PASSED</font></b></td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
 
     <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Telemetry Metrics Engine</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Analytics compiled and monitored under verification track <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
+        <a href="dashboard.html" class="btn-return-dashboard">← Return to Command Dashboard Instance</a>
+        <p>© 2026 Smart Interview Preparation Portal • Secure Telemetry Metrics Engine</p>
+        <p style="font-size: 11px; margin-top: 4px; color: var(--text-muted);">
+            Analytics compiled and monitored under verification track: <b id="uiFooterSignatureBlock">Krishna Priya (23ITXXX)</b>
+        </p>
     </footer>
 
 </body>

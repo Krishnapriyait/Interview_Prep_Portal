@@ -4,45 +4,488 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Enterprise Placement Success Roadmap</title>
-</head>
-<body bgcolor="#0f172a" text="#ffffff">
+    <style>
+        :root {
+            --bg-master: #090d16;
+            --bg-surface: #111827;
+            --bg-panel: #1f2937;
+            --border-muted: #374151;
+            --border-focus: #4b5563;
+            
+            --primary: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+            --success: #10b981;
+            --success-gradient: linear-gradient(135deg, #059669, #047857);
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --text-dark: #111827;
+            
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    <table width="100%" cellpadding="30" cellspacing="0" border="0">
-        <tr>
-            <td>
-                <h2><font color="#10b981" face="Arial" size="6">Detailed Enterprise Placement Success Roadmap</font></h2>
-                <p><font color="#94a3b8" face="Arial">The system structural path used to secure tier-1 computational and software development roles.</font></p>
-                <hr color="#1e293b"><br>
-                
-                <table width="100%" cellpadding="15" cellspacing="15" border="0">
-                    <tr>
-                        <td width="25%" bgcolor="#1e293b" valign="top" style="border: 1px solid #334155;">
-                            <h4><font color="#3b82f6" face="Arial">Phase 1: Algorithmic Priming</font></h4>
-                            <p><font color="#94a3b8" face="Arial" size="2">Focus on complex sorting logic, graph traversal optimizations, custom time analysis metrics, and baseline algorithmic scaling setups daily.</font></p>
-                        </td>
-                        <td width="25%" bgcolor="#1e293b" valign="top" style="border: 1px solid #334155;">
-                            <h4><font color="#3b82f6" face="Arial">Phase 2: Architectural Parsing</font></h4>
-                            <p><font color="#94a3b8" face="Arial" size="2">System design deep dives covering database indexing strategies, cache replication architectures, load management patterns, and system scaling modules.</font></p>
-                        </td>
-                        <td width="25%" bgcolor="#1e293b" valign="top" style="border: 1px solid #334155;">
-                            <h4><font color="#3b82f6" face="Arial">Phase 3: Simulated Stressing</font></h4>
-                            <p><font color="#94a3b8" face="Arial" size="2">Executing multi-panel mock cycles under timed operational pressure blocks evaluating structural response composure, soft skills, and communication patterns.</font></p>
-                        </td>
-                        <td width="25%" bgcolor="#10b981" valign="top" style="border: 1px solid #334155;">
-                            <h4><font color="#0f172a" face="Arial">Phase 4: Deployment Verification</font></h4>
-                            <p><font color="#0f172a" face="Arial" size="2"><b>Direct Routing:</b> Transition straight into verified placement loops with live telemetry logs managing candidate data metrics accurately.</font></p>
-                        </td>
-                    </tr>
-                </table>
-                <br><br>
-                <center>
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Workspace Dashboard" style="padding: 12px 25px; background-color: #3b82f6; color: white; border: none; font-weight: bold; cursor: pointer;">
-                    </form>
-                </center>
-            </td>
-        </tr>
-    </table>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-master);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 60px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-lg);
+            padding: 50px 40px;
+            box-shadow: var(--shadow-premium);
+        }
+
+        /* Upper Dashboard Telemetry Metrics */
+        .roadmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-muted);
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .header-main h2 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .header-main p {
+            color: var(--text-muted);
+            font-size: 15px;
+            max-width: 600px;
+        }
+
+        .analytics-pill {
+            background-color: #141b2d;
+            border: 1px solid #253352;
+            border-radius: var(--radius-md);
+            padding: 15px 20px;
+            text-align: right;
+            min-width: 220px;
+        }
+
+        .analytics-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .analytics-bar-bg {
+            background: #22314d;
+            height: 6px;
+            border-radius: 3px;
+            margin: 10px 0 6px 0;
+            overflow: hidden;
+        }
+
+        .analytics-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 75%;
+            height: 100%;
+        }
+
+        .analytics-footer {
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Real Website Vertical Timeline Pipeline Component */
+        .timeline-pipeline {
+            position: relative;
+            padding-left: 50px;
+        }
+
+        /* Central connection wire */
+        .timeline-pipeline::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 18px;
+            bottom: 5px;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent-purple), var(--accent-amber), var(--success));
+            border-radius: 2px;
+        }
+
+        .timeline-stage {
+            position: relative;
+            margin-bottom: 40px;
+            transition: var(--transition);
+        }
+
+        .timeline-stage:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Specialized Timeline Node Pins */
+        .stage-pin {
+            position: absolute;
+            left: -50px;
+            top: 4px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--bg-surface);
+            border: 3px solid var(--border-muted);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 800;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        /* Phase Color Coding Maps */
+        .stage-1 .stage-pin { border-color: var(--primary); color: var(--primary); }
+        .stage-2 .stage-pin { border-color: var(--accent-purple); color: var(--accent-purple); }
+        .stage-3 .stage-pin { border-color: var(--accent-amber); color: var(--accent-amber); }
+        .stage-4 .stage-pin { border-color: var(--success); color: var(--success); background-color: var(--success); color: var(--text-dark); }
+
+        /* Timeline Box Panel Cards */
+        .stage-body {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-md);
+            padding: 24px 30px;
+            transition: var(--transition);
+        }
+
+        .timeline-stage:hover .stage-body {
+            border-color: var(--border-focus);
+            transform: translateX(4px);
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.5);
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stage-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stage-title-wrap h4 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stream-tag {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-1 { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+        .tag-2 { background-color: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+        .tag-3 { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .tag-4 { background-color: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+        .stage-duration {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            background-color: rgba(255,255,255,0.03);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stage-desc {
+            font-size: 14px;
+            color: #d1d5db;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Checkpoint Modular Matrix Segment */
+        .checkpoints-header {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .checkpoints-subgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .checkpoint-item {
+            background-color: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkpoint-checkbox {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 2px solid var(--border-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stage-1 .checkpoint-checkbox { border-color: var(--primary); background-color: rgba(59, 130, 246, 0.1); }
+        .stage-2 .checkpoint-checkbox { border-color: var(--accent-purple); background-color: rgba(139, 92, 246, 0.1); }
+        .stage-3 .checkpoint-checkbox { border-color: var(--accent-amber); background-color: rgba(245, 158, 11, 0.1); }
+        /* Checked state for Active Phase 4 loop */
+        .stage-4 .checkpoint-checkbox { border-color: var(--success); background-color: var(--success); }
+        
+        .stage-4 .checkpoint-checkbox::after {
+            content: '✓';
+            color: var(--text-dark);
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .checkpoint-label {
+            font-size: 12px;
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        /* Action Controls Elements Alignment Area */
+        .action-space {
+            margin-top: 45px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-action {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header Matrix telemetry stats bar -->
+        <header class="roadmap-header">
+            <div class="header-main">
+                <h2>Enterprise Placement Success Roadmap</h2>
+                <p>The system structural pipeline engineered to guide software developers directly into verified deployment tracks inside global tier-1 computational grids.</p>
+            </div>
+            <div class="analytics-pill">
+                <div class="analytics-title">Overall Track Progress</div>
+                <div class="analytics-bar-bg">
+                    <div class="analytics-bar-fill"></div>
+                </div>
+                <div class="analytics-footer">75% Core Syllabus Verified</div>
+            </div>
+        </header>
+
+        <!-- Vertical Pipeline Framework -->
+        <div class="timeline-pipeline">
+
+            <!-- Stage Node 01 -->
+            <div class="timeline-stage stage-1">
+                <div class="stage-pin">01</div>
+                <div class="stage-body">
+                    <div class="stage-header">
+                        <div class="stage-title-wrap">
+                            <h4>Phase 1: Algorithmic Priming</h4>
+                            <span class="stream-tag tag-1">Algorithms Matrix</span>
+                        </div>
+                        <span class="stage-duration">Weeks 01 - 04</span>
+                    </div>
+                    <p class="stage-desc">Focus on complex sorting logic, graph traversal optimizations, custom time analysis metrics, and baseline algorithmic scaling setups daily to handle scale limitations fluidly.</p>
+                    
+                    <span class="checkpoints-header">Engineering Milestones</span>
+                    <div class="checkpoints-subgrid">
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Asymptotic Graph Routing</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Dynamic Programming Maps</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Runtime Boundary Optimization</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage Node 02 -->
+            <div class="timeline-stage stage-2">
+                <div class="stage-pin">02</div>
+                <div class="stage-body">
+                    <div class="stage-header">
+                        <div class="stage-title-wrap">
+                            <h4>Phase 2: Architectural Parsing</h4>
+                            <span class="stream-tag tag-2">System Design</span>
+                        </div>
+                        <span class="stage-duration">Weeks 05 - 08</span>
+                    </div>
+                    <p class="stage-desc">System design deep dives covering database indexing strategies, cache replication architectures, load management patterns, and system scaling modules to survive live request spikes.</p>
+                    
+                    <span class="checkpoints-header">Engineering Milestones</span>
+                    <div class="checkpoints-subgrid">
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Distributed Database Sharding</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Cache Consistency Vectors</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Load Balancing Topology</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage Node 03 -->
+            <div class="timeline-stage stage-3">
+                <div class="stage-pin">03</div>
+                <div class="stage-body">
+                    <div class="stage-header">
+                        <div class="stage-title-wrap">
+                            <h4>Phase 3: Simulated Stressing</h4>
+                            <span class="stream-tag tag-3">Stress Readiness</span>
+                        </div>
+                        <span class="stage-duration">Weeks 09 - 10</span>
+                    </div>
+                    <p class="stage-desc">Executing multi-panel mock cycles under timed operational pressure blocks evaluating structural response composure, soft skills, and communication patterns.</p>
+                    
+                    <span class="checkpoints-header">Engineering Milestones</span>
+                    <div class="checkpoints-subgrid">
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Whiteboard Live Synthesis</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Behavioral Competency Loops</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Concurrency Pressure Audits</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage Node 04 -->
+            <div class="timeline-stage stage-4">
+                <div class="stage-pin">✓</div>
+                <div class="stage-body">
+                    <div class="stage-header">
+                        <div class="stage-title-wrap">
+                            <h4>Phase 4: Deployment Verification</h4>
+                            <span class="stream-tag tag-4">Live Production Track</span>
+                        </div>
+                        <span class="stage-duration" style="color: #34d399; border-color: rgba(16,185,129,0.3);">Active Status</span>
+                    </div>
+                    <p class="stage-desc"><b>Direct Routing:</b> Transition straight into verified placement loops with live telemetry logs managing candidate data metrics accurately without manual drop-off steps.</p>
+                    
+                    <span class="checkpoints-header">Engineering Milestones</span>
+                    <div class="checkpoints-subgrid">
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Corporate Signal Profiling</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Telemetry Core Handshake</span>
+                        </div>
+                        <div class="checkpoint-item">
+                            <div class="checkpoint-checkbox"></div>
+                            <span class="checkpoint-label">Handoff Gateway Approved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Submission Control Center Bar -->
+        <div class="action-space">
+            <form action="index.html" method="get">
+                <button type="submit" class="btn-action">
+                    <span>&larr;</span> Return to Workspace Dashboard
+                </button>
+            </form>
+        </div>
+
+    </div>
 
 </body>
 </html>

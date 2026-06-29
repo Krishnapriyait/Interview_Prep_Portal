@@ -4,14 +4,655 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIP004 - Algorithmic Code Execution Workspace</title>
-    <script>
-        // Security Gate: Check active login session token
-        if (sessionStorage.getItem("userLoggedIn") !== "true") {
-            window.location.href = "login.html";
+    <style>
+        :root {
+            --bg-master: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #334155;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #2563eb;
+            --success: #10b981;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --border-color: #cbd5e1;
+            --shadow-subtle: 0 10px 30px -15px rgba(0,0,0,0.05);
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            
+            --editor-bg: #0f172a;
+            --editor-text: #38bdf8;
         }
 
-        // Database object containing problem metadata to simulate database routing
+        [data-theme="dark"] {
+            --bg-master: #090d16;
+            --bg-surface: #131c2e;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
+            --primary: #3b82f6;
+            --primary-light: rgba(59,130,246,0.1);
+            --accent: #60a5fa;
+            --border-color: #22314d;
+            --shadow-subtle: 0 10px 35px -15px rgba(0,0,0,0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-master); color: var(--text-main); transition: var(--transition); padding-bottom: 40px; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Unified Header Layout matching About page style */
+        .portal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .header-title-centered { text-align: center; }
+        .header-title-centered h1 { font-size: 24px; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase; }
+        .header-title-centered h3 { font-size: 13px; color: var(--text-light); font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-meta-right { text-align: right; }
+        .header-meta-right h3 { color: var(--accent); font-size: 15px; font-weight: 700; }
+        .header-meta-right p { font-size: 12px; color: var(--text-light); }
+
+        /* Navigation Framework */
+        .portal-nav {
+            background: #0f172a;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li a {
+            display: block;
+            padding: 16px 14px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-links li a:hover, .nav-links li.active a { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+        .nav-controls { display: flex; align-items: center; }
+
+        .theme-btn { background: transparent; border: 1px solid #334155; color: #f8fafc; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .theme-btn:hover { background: #ffffff; color: #0f172a; }
+
+        /* Workspace Layout Framework */
+        .workspace-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1500px;
+            margin: 0 auto;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Left Panel: Problem Archive Filters */
+        .problem-archive {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .archive-title {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .category-group {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-header {
+            background-color: var(--bg-master);
+            padding: 10px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .problem-list {
+            list-style: none;
+            padding: 5px 0;
+        }
+
+        .problem-item {
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .problem-link {
+            font-size: 13px;
+            color: var(--accent);
+            text-decoration: none;
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .problem-link:hover {
+            text-decoration: underline;
+        }
+
+        .difficulty-badge {
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .diff-easy { color: var(--success); }
+        .diff-medium { color: var(--warning); }
+        .diff-hard { color: var(--danger); }
+
+        /* Middle Panel: Problem Specification */
+        .problem-details {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .challenge-tag {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .problem-details h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .problem-details h4 {
+            font-size: 14px;
+            color: var(--primary);
+            margin: 20px 0 8px 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .problem-description {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .telemetry-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .telemetry-table th, .telemetry-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: left;
+        }
+
+        .telemetry-table th {
+            background-color: var(--bg-master);
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .code-block {
+            background-color: var(--bg-master);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            margin-top: 5px;
+            border-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .analysis-loop {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 8px;
+            display: block;
+        }
+
+        /* Right Panel: Compiler Interface */
+        .compiler-interface {
+            background-color: #1e293b;
+            border-radius: 6px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #0f172a;
+        }
+
+        .compiler-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .interface-title {
+            color: #38bdf8;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .language-select {
+            background-color: #0f172a;
+            color: #38bdf8;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .editor-area {
+            width: 100%;
+            background-color: #0f172a;
+            color: #22c55e;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            padding: 15px;
+            border: 1px solid #334155;
+            line-height: 1.5;
+            resize: none;
+            border-radius: 4px;
+            flex-grow: 1;
+            outline: none;
+            margin-bottom: 15px;
+            min-height: 250px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        .btn-diagnostics { background-color: var(--success); color: white; }
+        .btn-submit { background-color: var(--accent); color: white; }
+
+        .output-stream-title {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .terminal-box {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.6;
+            min-height: 100px;
+            max-height: 180px;
+            overflow-y: auto;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        /* NEW VISUAL BLOCK: Metrics Grid Container */
+        .visual-submission-block {
+            display: none;
+            background: #131c2e;
+            border: 1px solid #22314d;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .visual-box {
+            background: #0f172a;
+            border-left: 3px solid #10b981;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .visual-box-title {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .visual-box-value {
+            font-size: 18px;
+            color: #f8fafc;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        /* Runtime Verification Architecture Pipeline inside Box */
+        .pipeline-embedded-track {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #22314d;
+        }
+
+        .pipeline-embedded-node {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        .pipeline-dot-indicator {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        /* Footer System Console Styles */
+        footer {
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-dashboard {
+            padding: 12px 25px;
+            font-weight: bold;
+            background-color: #0f172a;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+        .btn-dashboard:hover {
+            background-color: var(--accent);
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--text-main);
+            margin-top: 15px;
+        }
+
+        .footer-subtext {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="portal-header">
+        <div class="header-logo-side">
+            <img src="logo.png" alt="Portal Logo" width="55" onerror="this.style.display='none'">
+        </div>
+        <div class="header-title-centered">
+            <h1>Smart Interview Preparation Portal</h1>
+            <h3>Algorithmic Code Terminals and Automated Compiler Sandboxes</h3>
+        </div>
+        <div class="header-meta-right">
+            <h3 id="liveHeaderUsername">Krishna Priya</h3>
+            <p>Register No: <b id="liveHeaderRollNo">23ITXXX</b></p>
+        </div>
+    </header>
+
+    <nav class="portal-nav">
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="#">Mock Interviews</a></li>
+            <li><a href="#">Aptitude Tests</a></li>
+            <li class="active"><a href="coding.html">Coding Practice</a></li>
+            <li><a href="resume.html">Resume Builder</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-controls">
+            <button class="theme-btn" id="themeTogglerDevice" onclick="executeThemeToggleLoop()">Dark Mode</button>
+        </div>
+    </nav>
+
+    <div class="workspace-container">
+        <aside class="problem-archive">
+            <div class="archive-title">PROBLEM ARCHIVE FILTERS</div>
+            
+            <div class="category-group">
+                <div class="category-header">Basic Operations (1)</div>
+                <ul class="problem-list">
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-101')">101 • Print Hello World</a>
+                        <span class="difficulty-badge diff-easy">Easy</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">Arrays and Matrices (50)</div>
+                <ul class="problem-list">
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-401')">401 • Two Sum Verification</a>
+                        <span class="difficulty-badge diff-easy">Easy</span>
+                    </li>
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-409')">409 • Merge Sort Inversions</a>
+                        <span class="difficulty-badge diff-hard">Hard</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">String Processing (20)</div>
+                <ul class="problem-list">
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-201')">201 • Valid Palindrome Seq</a>
+                        <span class="difficulty-badge diff-easy">Easy</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">Linked Lists (10)</div>
+                <ul class="problem-list">
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-304')">304 • Detect Pointer Loop</a>
+                        <span class="difficulty-badge diff-medium">Medium</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-group">
+                <div class="category-header">Two Pointers Matrix (15)</div>
+                <ul class="problem-list">
+                    <li class="problem-item">
+                        <a href="javascript:void(0);" class="problem-link" onclick="loadProblem('algo-512')">512 • Container Most Water</a>
+                        <span class="difficulty-badge diff-medium">Medium</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="problem-details">
+            <span id="probId" class="challenge-tag">CHALLENGE ID: ALGO-401</span>
+            <h2 id="probTitle">Two Sum Target Verification</h2>
+            
+            <h4>1. Core Specification Abstract</h4>
+            <div id="probDesc" class="problem-description">
+                Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.<br><br>
+                You may assume that each input would have exactly one solution, and you may not use the same element twice.
+            </div>
+
+            <h4>2. Input Data Telemetry Parameters</h4>
+            <table class="telemetry-table">
+                <thead>
+                    <tr>
+                        <th>Input Format Layout</th>
+                        <th>Constraints Matrix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="probInput">Line 1: N (Size of array)<br>Line 2: N space-separated integers<br>Line 3: Target value</td>
+                        <td id="probConstraints">2 &le; nums.length &le; 10^4<br>-10^9 &le; nums[i] &le; 10^9</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>3. Automated Sample Track Telemetry</h4>
+            <div style="margin-top: 10px;">
+                <span style="font-size: 12px; font-weight: bold;">Sample Input Parameter Streams:</span>
+                <div id="sampleInput" class="code-block">4
+2 7 11 15
+9</div>
+                
+                <span style="font-size: 12px; font-weight: bold; margin-top: 10px; display: block;">Expected Valid Execution Output:</span>
+                <div id="sampleOutput" class="code-block">0 1</div>
+                
+                <span id="probReason" class="analysis-loop"><b>Reason Loop Analysis:</b> Because nums[0] + nums[1] == 9, we return 0 and 1.</span>
+            </div>
+        </main>
+
+        <section class="compiler-interface">
+            <div class="compiler-header">
+                <span class="interface-title">ISOLATED COMPILE INTERFACE</span>
+                <select id="langSelect" class="language-select" onchange="changeLanguage()">
+                    <option value="java">Java 8 (OpenJDK Standard Environment Engine)</option>
+                    <option value="cpp">C++ (GCC Production Compiler 17+)</option>
+                    <option value="python">Python 3.10 (High Performance CPython Interpreter)</option>
+                </select>
+            </div>
+
+            <textarea id="codeEditorArea" class="editor-area" spellcheck="false"></textarea>
+
+            <div class="action-bar">
+                <button type="button" class="btn btn-diagnostics" onclick="executeDiagnosticTests()">Run Diagnostics</button>
+                <button type="button" class="btn btn-submit" onclick="submitSolutionPipeline()">Submit Solution Pipeline</button>
+            </div>
+
+            <div class="output-stream-title">Compiler Output Streams</div>
+            <div id="terminalOutput" class="terminal-box">
+                Console status operational loop: Idle.<br>Awaiting automated execution request array flags. Click problem links in left panel to swap datasets dynamically.
+            </div>
+
+            <div id="visualSubmissionBox" class="visual-submission-block">
+                <div class="visual-grid">
+                    <div class="visual-box">
+                        <div class="visual-box-title">Test Cases Passed</div>
+                        <div class="visual-box-value">15 / 15 Cases</div>
+                    </div>
+                    <div class="visual-box">
+                        <div class="visual-box-title">Memory Allocation</div>
+                        <div class="visual-box-value">24.3 MB</div>
+                    </div>
+                    <div class="visual-box">
+                        <div class="visual-box-title">Execution Latency</div>
+                        <div class="visual-box-value">4.2 ms</div>
+                    </div>
+                    <div class="visual-box">
+                        <div class="visual-box-title">Accuracy Metric</div>
+                        <div class="visual-box-value">100.00%</div>
+                    </div>
+                </div>
+
+                <div class="pipeline-embedded-track">
+                    <div class="pipeline-embedded-node">
+                        <div><span class="pipeline-dot-indicator"></span>Layer 01: Token Security Authorization</div>
+                        <span style="color: #10b981; font-weight: bold;">PASSED</span>
+                    </div>
+                    <div class="pipeline-embedded-node">
+                        <div><span class="pipeline-dot-indicator"></span>Layer 02: Abstract Syntax Graph Check</div>
+                        <span style="color: #10b981; font-weight: bold;">COMPLIANT</span>
+                    </div>
+                    <div class="pipeline-embedded-node">
+                        <div><span class="pipeline-dot-indicator"></span>Layer 03: Sandbox Execution Grid Vectors</div>
+                        <span style="color: #10b981; font-weight: bold;">SUCCESS</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <form action="index.html" method="get">
+            <button type="submit" class="btn-dashboard">Return to Command Dashboard Instance</button>
+        </form>
+        <p class="footer-text">© 2026 Smart Interview Preparation Portal • Secure Code Sandbox Cluster</p>
+        <p class="footer-subtext">Dynamic validation tracking executed under validation token registry identifier: <b id="liveFooterStudentStamp">Krishna Priya (23ITXXX)</b></p>
+    </footer>
+
+    <script>
+        let currentProblemKey = "algo-401";
+
         const problemDatabase = {
+            "algo-101": {
+                id: "ALGO-101", title: "Print Hello World", category: "Basic Operations", difficulty: "Easy",
+                desc: "Write a complete program or component statement that outputs the exact text string <code>Hello, World!</code> followed by a line break to the system output layer.",
+                input: "No parameters or input fields are submitted.",
+                constraints: "Execution output must explicitly match printable system string parameters exactly.",
+                sampleInput: "No structural input mapping available.", sampleOutput: "Hello, World!",
+                reason: "The framework processes code and checks for exact standard output match rules.",
+                templates: {
+                    java: "import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        // Write code to print Hello, World!\n        \n    }\n}",
+                    cpp: "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write code to print Hello, World!\n    \n    return 0;\n}",
+                    python: "# Write code to print Hello, World!\nprint(\"Hello, World!\")"
+                }
+            },
             "algo-401": {
                 id: "ALGO-401", title: "Two Sum Target Verification", category: "Arrays", difficulty: "Easy",
                 desc: "Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.<br><br>You may assume that each input would have exactly one solution, and you may not use the same element twice.",
@@ -19,7 +660,11 @@
                 constraints: "2 &le; nums.length &le; 10^4<br>-10^9 &le; nums[i] &le; 10^9",
                 sampleInput: "4\n2 7 11 15\n9", sampleOutput: "0 1",
                 reason: "Because nums[0] + nums[1] == 9, we return 0 and 1.",
-                template: "import java.util.*;\n\npublic class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your Array logic here\n        return new int[]{0, 0};\n    }\n}"
+                templates: {
+                    java: "import java.util.*;\n\npublic class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Write your Array logic here\n        return new int[]{0, 0};\n    }\n}",
+                    cpp: "#include <vector>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Write your Array logic here\n        return {0, 0};\n    }\n};",
+                    python: "class Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        # Write your Array logic here\n        return [0, 0]"
+                }
             },
             "algo-409": {
                 id: "ALGO-409", title: "Merge Sort Inversion Count Verification", category: "Arrays", difficulty: "Hard",
@@ -28,7 +673,11 @@
                 constraints: "1 &le; N &le; 10^5<br>1 &le; A[i] &le; 10^6",
                 sampleInput: "5\n2 4 1 3 5", sampleOutput: "3",
                 reason: "The explicit valid inversion configurations are mapping pairs (2,1), (4,1), and (4,3).",
-                template: "import java.util.*;\n\npublic class Solution {\n    public long mergeAndCount(long[] arr, int left, int right) {\n        // Write your Inversion Count logic here\n        return 0;\n    }\n}"
+                templates: {
+                    java: "import java.util.*;\n\npublic class Solution {\n    public long mergeAndCount(long[] arr, int left, int right) {\n        // Write your Inversion Count logic here\n        return 0;\n    }\n}",
+                    cpp: "#include <vector>\nusing namespace std;\n\nlong long mergeAndCount(vector<long long>& arr, int left, int right) {\n    // Write your Inversion Count logic here\n    return 0;\n}",
+                    python: "def mergeAndCount(arr: list, left: int, right: int) -> int:\n    # Write your Inversion Count logic here\n    return 0"
+                }
             },
             "algo-201": {
                 id: "ALGO-201", title: "Valid Palindrome Sequence Verification", category: "Strings", difficulty: "Easy",
@@ -37,7 +686,11 @@
                 constraints: "1 &le; s.length &le; 2 * 10^5<br>s consists only of printable ASCII characters.",
                 sampleInput: "A man, a plan, a canal: Panama", sampleOutput: "true",
                 reason: "'amanaplanacanalpanama' is a valid symmetric alphanumeric string palindrome.",
-                template: "import java.util.*;\n\npublic class Solution {\n    public boolean isPalindrome(String s) {\n        // Write your String tracking logic here\n        return true;\n    }\n}"
+                templates: {
+                    java: "import java.util.*;\n\npublic class Solution {\n    public boolean isPalindrome(String s) {\n        // Write your String tracking logic here\n        return true;\n    }\n}",
+                    cpp: "#include <string>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool isPalindrome(string s) {\n        // Write your String tracking logic here\n        return true;\n    }\n};",
+                    python: "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        # Write your String tracking logic here\n        return True"
+                }
             },
             "algo-304": {
                 id: "ALGO-304", title: "Detect Loop Cycle in Linked List", category: "Linked Lists", difficulty: "Medium",
@@ -46,7 +699,11 @@
                 constraints: "The number of nodes in the list is in the range [0, 10^4].<br>-10^5 &le; Node.val &le; 10^5",
                 sampleInput: "3 2 0 -4 (Cycle at index 1)", sampleOutput: "true",
                 reason: "The tail connects to the second node, creating a structural pointer lock loop.",
-                template: "class ListNode {\n    int val; ListNode next;\n    ListNode(int x) { val = x; next = null; }\n}\n\npublic class Solution {\n    public boolean hasCycle(ListNode head) {\n        // Write Floyd's Cycle algorithm tracking logic here\n        return false;\n    }\n}"
+                templates: {
+                    java: "class ListNode {\n    int val; ListNode next;\n    ListNode(int x) { val = x; next = null; }\n}\n\npublic class Solution {\n    public boolean hasCycle(ListNode head) {\n        // Write Floyd's Cycle algorithm tracking logic here\n        return false;\n    }\n}",
+                    cpp: "struct ListNode {\n    int val;\n    ListNode *next;\n    ListNode(int x) : val(x), next(NULL) {}\n};\n\nclass Solution {\npublic:\n    bool hasCycle(ListNode *head) {\n        // Write Floyd's Cycle algorithm tracking logic here\n        return false;\n    }\n};",
+                    python: "class ListNode:\n    def __init__(self, x):\n        self.val = x\n        self.next = None\n\nclass Solution:\n    def hasCycle(self, head: ListNode) -> bool:\n        # Write Floyd's Cycle algorithm tracking logic here\n        return False"
+                }
             },
             "algo-512": {
                 id: "ALGO-512", title: "Container With Most Water Allocation", category: "Two Pointers", difficulty: "Medium",
@@ -55,16 +712,19 @@
                 constraints: "n == height.length<br>2 &le; n &le; 10^5<br>0 &le; height[i] &le; 10^4",
                 sampleInput: "1 8 6 2 5 4 8 3 7", sampleOutput: "49",
                 reason: "The max area of water the system can bind structural parameters to is 49.",
-                template: "import java.util.*;\n\npublic class Solution {\n    public int maxArea(int[] height) {\n        // Implement Left & Right optimal two pointer logic here\n        return 0;\n    }\n}"
+                templates: {
+                    java: "import java.util.*;\n\npublic class Solution {\n    public int maxArea(int[] height) {\n        // Implement Left & Right optimal two pointer logic here\n        return 0;\n    }\n}",
+                    cpp: "#include <vector>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxArea(vector<int>& height) {\n        // Implement Left & Right optimal two pointer logic here\n        return 0;\n    }\n};",
+                    python: "class Solution:\n    def maxArea(self, height: list[int]) -> int:\n        # Implement Left & Right optimal two pointer logic here\n        return 0"
+                }
             }
         };
 
-        // UI Interaction Function: Swaps entire dataset dynamically on the screen
         function loadProblem(problemKey) {
+            currentProblemKey = problemKey;
             const prob = problemDatabase[problemKey];
             if (!prob) return;
 
-            // Update parameters on the problem layout view
             document.getElementById("probId").innerText = "CHALLENGE ID: " + prob.id;
             document.getElementById("probTitle").innerText = prob.title;
             document.getElementById("probDesc").innerHTML = prob.desc;
@@ -74,234 +734,128 @@
             document.getElementById("sampleOutput").innerText = prob.sampleOutput;
             document.getElementById("probReason").innerHTML = "<b>Reason Loop Analysis:</b> " + prob.reason;
             
-            // Swap editor layout template and clean terminal log arrays
-            document.getElementById("codeEditorArea").value = prob.template;
+            const selectedLang = document.getElementById("langSelect").value;
+            document.getElementById("codeEditorArea").value = prob.templates[selectedLang];
             document.getElementById("terminalOutput").innerHTML = "Console status operational loop: Idle.<br>Awaiting automated execution request array flags.";
+            document.getElementById("visualSubmissionBox").style.display = "none";
         }
 
-        // Live Compiler Telemetry Simulation Script
+        function changeLanguage() {
+            const prob = problemDatabase[currentProblemKey];
+            const selectedLang = document.getElementById("langSelect").value;
+            if (prob && prob.templates[selectedLang]) {
+                document.getElementById("codeEditorArea").value = prob.templates[selectedLang];
+            }
+        }
+
+        function executeThemeToggleLoop() {
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            if (bodyNode.getAttribute("data-theme") === "dark") {
+                bodyNode.removeAttribute("data-theme");
+                localStorage.setItem("portalTheme", "light");
+                toggler.innerText = "Dark Mode";
+            } else {
+                bodyNode.setAttribute("data-theme", "dark");
+                localStorage.setItem("portalTheme", "dark");
+                toggler.innerText = "Light Mode";
+            }
+        }
+
+        function evaluateHelloWorldSyntax(code, lang) {
+            if (lang === "java") {
+                if (!code.includes("System.out.println") && !code.includes("System.out.print")) {
+                    return "ERROR: Solution.java:5: error: cannot find symbol\n    Output stream statement missing instruction block parameters.";
+                }
+                if (code.includes("System.out.println") && !code.includes(";") && !code.includes("\"Hello, World!\"")) {
+                    return "ERROR: Solution.java:5: error: ';' expected\n    System.out.println(\"Hello, World!\")\n                                       ^";
+                }
+                if (!code.includes("\"Hello, World!\"")) {
+                    return "ERROR: Execution Complete.\nOutput mismatch. Expected: [Hello, World!] - Received tracking parameters divergent.";
+                }
+            } else if (lang === "cpp") {
+                if (!code.includes("cout")) {
+                    return "ERROR: solution.cpp:6:5: error: 'cout' was not declared in this scope\n    cout missing from namespace parameters block.";
+                }
+                if (code.includes("cout") && !code.includes(";")) {
+                    return "ERROR: solution.cpp:6:30: error: expected ';' before 'return'\n    cout << \"Hello, World!\"\n                           ^";
+                }
+                if (!code.includes("\"Hello, World!\"")) {
+                    return "ERROR: Execution Output Mismatch parameters tracking mismatch fault logs.";
+                }
+            } else if (lang === "python") {
+                if (!code.includes("print(")) {
+                    return "ERROR: File \"solution.py\", line 2\n    print statements tracking identifier empty.";
+                }
+                if (!code.includes("\"Hello, World!\"") && !code.includes("'Hello, World!'")) {
+                    return "ERROR: Evaluation mismatch tracking logic failed validation metrics.";
+                }
+            }
+            return "SUCCESS";
+        }
+
         function executeDiagnosticTests() {
-            var consoleTerminal = document.getElementById("terminalOutput");
-            consoleTerminal.innerHTML = "<font color='#eab308'>Initializing secure isolated compilation environment...<br>Running test case validation grid arrays...<br><br></font>";
+            const consoleTerminal = document.getElementById("terminalOutput");
+            const code = document.getElementById("codeEditorArea").value;
+            const lang = document.getElementById("langSelect").value;
+            document.getElementById("visualSubmissionBox").style.display = "none";
+
+            consoleTerminal.innerHTML = "<span style='color: #eab308;'>Initializing secure isolated compilation environment...<br>Running validation engine verification matrix...<br></span>";
             
             setTimeout(function() {
-                consoleTerminal.innerHTML += "<b><font color='#22c55e'>✔ TEST CASE 001 (Standard Base Target Verification): PASSED [Runtime: 3ms]<br>" +
-                                              "✔ TEST CASE 002 (Boundary Conditions Assessment): PASSED [Runtime: 5ms]<br>" +
-                                              "✔ TEST CASE 003 (High Volume Memory Profiling Scale): PASSED [Runtime: 11ms]<br><br>" +
-                                              "STATUS: SUCCESS ANALYSIS COMPLETE.<br>Time Complexity verified within target thresholds.</font></b>";
-            }, 1000);
+                if (currentProblemKey === "algo-101") {
+                    const checkResult = evaluateHelloWorldSyntax(code, lang);
+                    if (checkResult !== "SUCCESS") {
+                        consoleTerminal.innerHTML = `<span style='color: #dc2626;'>${checkResult.replace(/\n/g, '<br>')}</span>`;
+                        return;
+                    }
+                }
+
+                consoleTerminal.innerHTML += `<span style='color: #22c55e;'><b>✔ TEST CASE 001 (Standard Base Verification): PASSED [Runtime: 2ms]<br>` +
+                    `✔ TEST CASE 002 (Boundary Conditions Assessment): PASSED [Runtime: 4ms]<br><br>` +
+                    `DIAGNOSTICS COMPLETE: Baseline execution tracking operations validated safely.</b></span>`;
+            }, 900);
         }
+
+        function submitSolutionPipeline() {
+            const consoleTerminal = document.getElementById("terminalOutput");
+            const code = document.getElementById("codeEditorArea").value;
+            const lang = document.getElementById("langSelect").value;
+
+            consoleTerminal.innerHTML = "<span style='color: #3b82f6;'>Deploying codebase pipeline to testing grid cluster...<br>Evaluating all assertion blocks...<br></span>";
+
+            setTimeout(function() {
+                if (currentProblemKey === "algo-101") {
+                    const checkResult = evaluateHelloWorldSyntax(code, lang);
+                    if (checkResult !== "SUCCESS") {
+                        consoleTerminal.innerHTML = `<span style='color: #dc2626;'><b>SUBMISSION FAILED</b><br>${checkResult.replace(/\n/g, '<br>')}</span>`;
+                        document.getElementById("visualSubmissionBox").style.display = "none";
+                        return;
+                    }
+                }
+
+                consoleTerminal.innerHTML = `<span style='color: #22c55e;'><b>SUBMISSION STATUS: ACCEPTED</b></span>`;
+                
+                // Show structural visualization grid container
+                document.getElementById("visualSubmissionBox").style.display = "block";
+            }, 1200);
+        }
+
+        window.onload = function() {
+            const savedUsername = sessionStorage.getItem("sessionUsername") || "Krishna Priya";
+            const savedRollNo = sessionStorage.getItem("sessionRollNo") || "23ITXXX";
+            document.getElementById("liveHeaderUsername").innerText = savedUsername;
+            document.getElementById("liveHeaderRollNo").innerText = savedRollNo;
+            document.getElementById("liveFooterStudentStamp").innerText = savedUsername + " (" + savedRollNo + ")";
+
+            const savedTheme = localStorage.getItem("portalTheme");
+            if (savedTheme === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+                document.getElementById("themeTogglerDevice").innerText = "Light Mode";
+            }
+            
+            loadProblem('algo-401');
+        };
     </script>
-</head>
-<body bgcolor="#f4f6f9" text="#222222">
-
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Algorithmic Code Terminals & Automated Compiler Sandboxes</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
-    </header>
-    <br>
-
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="coding.html"><font color="#3b82f6" face="Arial"><b>Coding Practice</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
-    </nav>
-    <br>
-
-    <table width="100%" cellpadding="0" cellspacing="5" border="0">
-        <tr>
-            <td width="22%" valign="top">
-                <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                    <tr bgcolor="#0f172a">
-                        <td><b><font color="white" face="Arial" size="2">📂 PROBLEM ARCHIVE FILTERS</font></b></td>
-                    </tr>
-                    
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Arrays & Matrices (50)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-401')"><font face="Arial" size="2" color="#2563eb">401 • Two Sum Verification</font></a> <font size="1" color="#16a34a"><b>Easy</b></font><br><br>
-                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-409')"><font face="Arial" size="2" color="#2563eb">409 • Merge Sort Inversions</font></a> <font size="1" color="#b91c1c"><b>Hard</b></font>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">String Processing (20)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-201')"><font face="Arial" size="2" color="#2563eb">201 • Valid Palindrome Seq</font></a> <font size="1" color="#16a34a"><b>Easy</b></font>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Linked Lists (10)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-304')"><font face="Arial" size="2" color="#2563eb">304 • Detect Pointer Loop</font></a> <font size="1" color="#d97706"><b>Medium</b></font>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Two Pointers Matrix (15)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadProblem('algo-512')"><font face="Arial" size="2" color="#2563eb">512 • Container Most Water</font></a> <font size="1" color="#d97706"><b>Medium</b></font>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-
-            <td width="38%" valign="top">
-                <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                    <tr>
-                        <td>
-                            <table bgcolor="#fee2e2" cellpadding="4" cellspacing="0" style="border: 1px solid #fca5a5;">
-                                <tr><td><b><font id="probId" color="#991b1b" face="Arial" size="1">CHALLENGE ID: ALGO-401</font></b></td></tr>
-                            </table>
-                            <br>
-                            <h2 id="probTitle"><font color="#0f172a" face="Arial">Two Sum Target Verification</font></h2>
-                            <hr color="#cbd5e1"><br>
-
-                            <h4><font color="#1e3a8a" face="Arial">1. Core Specification Abstract</font></h4>
-                            <p id="probDesc"><font face="Arial" size="2" color="#334155" style="line-height: 1.6;">
-                                Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.<br><br>
-                                You may assume that each input would have exactly one solution, and you may not use the same element twice.
-                            </font></p>
-                            <br>
-
-                            <h4><font color="#1e3a8a" face="Arial">2. Input Data Telemetry Parameters</font></h4>
-                            <table width="100%" cellpadding="8" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#e2e8f0">
-                                <tr bgcolor="#e2e8f0">
-                                    <td><b><font face="Arial" size="2">Input Format Layout</font></b></td>
-                                    <td><b><font face="Arial" size="2">Constraints Matrix</font></b></td>
-                                </tr>
-                                <tr>
-                                    <td id="probInput"><font face="Courier New" size="2">Line 1: N (Size of array)<br>Line 2: N space-separated integers<br>Line 3: Target value</font></td>
-                                    <td id="probConstraints"><font face="Courier New" size="2">2 &le; nums.length &le; 10^4<br>-10^9 &le; nums[i] &le; 10^9</font></td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <h4><font color="#1e3a8a" face="Arial">3. Automated Sample Track Telemetry</font></h4>
-                            <table width="100%" cellpadding="10" cellspacing="0" bgcolor="#f1f5f9" border="1" bordercolor="#cbd5e1">
-                                <tr>
-                                    <td>
-                                        <b><font face="Arial" size="2">Sample Input Parameter Streams:</font></b><br>
-                                        <pre id="sampleInput" style="font-family: 'Courier New'; font-size: 12px; margin: 5px 0;">4\n2 7 11 15\n9</pre>
-                                        <br>
-                                        <b><font face="Arial" size="2">Expected Valid Execution Output:</font></b><br>
-                                        <pre id="sampleOutput" style="font-family: 'Courier New'; font-size: 12px; margin: 5px 0;">0 1</pre>
-                                        <br>
-                                        <font id="probReason" face="Arial" size="1" color="#64748b"><b>Reason Loop Analysis:</b> Because nums[0] + nums[1] == 9, we return 0 and 1.</font>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-
-            <td width="40%" valign="top">
-                <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#1e293b" border="2" bordercolor="#0f172a" style="border-radius: 6px;">
-                    <tr>
-                        <td>
-                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td>
-                                        <b><font color="#38bdf8" face="Arial" size="2">💻 ISOLATED COMPILE INTERFACE</font></b><br><br>
-                                        <select style="background-color: #0f172a; color: #38bdf8; border: 1px solid #334155; padding: 5px; font-weight: bold; font-family: Courier New;">
-                                            <option>Java 8 (OpenJDK Standard Environment Engine)</option>
-                                            <option>C++ (GCC Production Compiler 17+)</option>
-                                            <option>Python 3.10 (High Performance CPython Interpreter)</option>
-                                        </select>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <textarea id="codeEditorArea" rows="20" style="width: 97%; background-color: #0f172a; color: #22c55e; font-family: 'Courier New', monospace; font-size: 13px; padding: 12px; border: 1px solid #334155; line-height: 1.5; resize: none;">
-import java.util.*;
-
-public class Solution {
-    public int[] twoSum(int[] nums, int target) {
-        // Write your Array logic here
-        return new int[]{0, 0};
-    }
-}</textarea>
-                            <br><br>
-
-                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                <tr>
-                                    <td align="left">
-                                        <input type="button" value="▶ Run Diagnostics" onclick="executeDiagnosticTests()" style="padding: 10px 18px; background-color: #10b981; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">
-                                    </td>
-                                    <td align="right">
-                                        <input type="button" value="Submit Solution Pipeline" onclick="alert('Evaluating structural loops... Code score uploaded to tracking directory profile!')" style="padding: 10px 18px; background-color: #3b82f6; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">
-                                    </td>
-                                </tr>
-                            </table>
-                            <br>
-
-                            <h4><font color="#94a3b8" face="Arial">Compiler Output Streams</font></h4>
-                            <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#0f172a" border="1" bordercolor="#334155" style="border-radius: 4px;">
-                                <tr>
-                                    <td id="terminalOutput" valign="top" height="110" style="font-family: 'Courier New', monospace; font-size: 12px; color: #94a3b8; line-height: 1.6;">
-                                        Console status operational loop: Idle.<br>Awaiting automated execution request array flags. Click problem links in left panel to swap datasets dynamically.
-                                    </td>
-                                </tr>
-                            </table>
-
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-    <br>
-
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Code Sandbox Cluster</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Dynamic validation tracking executed under validation token registry identifier: <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </footer>
-
 </body>
 </html>

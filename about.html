@@ -4,166 +4,359 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us - Operational Architecture & Core Mission</title>
-    <script>
-        // Security Check: Block unauthorized direct views without a session
-        if (sessionStorage.getItem("userLoggedIn") !== "true") {
-            window.location.href = "login.html";
+    <style>
+        :root {
+            --bg-master: #f8fafc;
+            --bg-surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #334155;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #2563eb;
+            --success: #10b981;
+            --border-color: #cbd5e1;
+            --shadow-subtle: 0 10px 30px -15px rgba(0,0,0,0.05);
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            
+            /* Custom Hero Fade Presets */
+            --gradient-hero: linear-gradient(135deg, rgba(30,58,138,0.08) 0%, rgba(59,130,246,0.03) 50%, rgba(248,250,252,0) 100%);
         }
-    </script>
+
+        [data-theme="dark"] {
+            --bg-master: #090d16;
+            --bg-surface: #131c2e;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
+            --primary: #3b82f6;
+            --primary-light: rgba(59,130,246,0.1);
+            --accent: #60a5fa;
+            --border-color: #22314d;
+            --shadow-subtle: 0 10px 35px -15px rgba(0,0,0,0.5);
+            --gradient-hero: linear-gradient(135deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.3) 60%, rgba(9,13,22,0) 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-master); color: var(--text-main); transition: var(--transition); padding-bottom: 40px; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+
+        @keyframes flowFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-flow { animation: flowFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Unified Header Layout */
+        .portal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .header-title-centered { text-align: center; }
+        .header-title-centered h1 { font-size: 24px; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; }
+        .header-title-centered h3 { font-size: 13px; color: var(--text-light); font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-meta-right { text-align: right; }
+        .header-meta-right h3 { color: var(--accent); font-size: 15px; font-weight: 700; }
+        .header-meta-right p { font-size: 12px; color: var(--text-light); }
+
+        /* Navigation Framework */
+        .portal-nav {
+            background: #0f172a;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li a {
+            display: block;
+            padding: 16px 14px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-links li a:hover, .nav-links li.active a { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+        .nav-controls { display: flex; align-items: center; }
+
+        .theme-btn { background: transparent; border: 1px solid #334155; color: #f8fafc; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .theme-btn:hover { background: #ffffff; color: #0f172a; }
+
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* MODIFIED: Initial Custom Mesh Fade Hero Workspace (Boxless Fluid Aesthetic) */
+        .hero-mesh-workspace {
+            background: var(--gradient-hero);
+            padding: 80px 40px;
+            border-radius: 0 0 40px 40px;
+            text-align: left;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .hero-mesh-workspace h2 { font-size: 42px; font-weight: 800; color: var(--primary); line-height: 1.1; margin-bottom: 15px; letter-spacing: -1px; }
+        .hero-mesh-workspace p { font-size: 16px; color: var(--text-muted); max-width: 650px; line-height: 1.6; }
+        
+        /* Layout Framework 2: Clean Typographic Breakdown Grid (No Boxes/Tables) */
+        .asymmetric-narrative-block {
+            display: grid;
+            grid-template-columns: 5fr 5fr;
+            gap: 50px;
+            margin-bottom: 60px;
+            align-items: start;
+        }
+        .narrative-editorial-pane h3 { font-size: 24px; color: var(--text-main); font-weight: 700; margin-bottom: 15px; letter-spacing: -0.3px; }
+        .narrative-editorial-pane p { font-size: 14px; color: var(--text-muted); line-height: 1.75; }
+        
+        .telemetry-minimal-stream { display: flex; flex-direction: column; gap: 25px; }
+        .stream-node-row { display: flex; gap: 15px; align-items: flex-start; }
+        .stream-icon-bullet { color: var(--accent); font-size: 20px; font-weight: bold; line-height: 1; padding-top: 2px; }
+        .stream-data-cell h4 { font-size: 15px; color: var(--text-main); font-weight: 700; margin-bottom: 4px; }
+        .stream-data-cell p { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+
+        /* Layout Framework 3: Inline Interactive Pillars Matrix (Border-Free Framework) */
+        .section-minimal-title { font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 25px; letter-spacing: -0.5px; text-transform: uppercase; }
+        
+        .pillars-borderless-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        .pillar-fluid-node {
+            padding-left: 20px;
+            border-left: 3px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .pillar-fluid-node:hover { border-left-color: var(--accent); }
+        .pillar-fluid-node h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+        .pillar-fluid-node p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+        /* Layout Framework 4: Continuous Processing Stream System Pipeline (Replacing Box Tables) */
+        .pipeline-stream-card {
+            background: var(--bg-surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-subtle);
+            margin-bottom: 50px;
+        }
+        .pipeline-track-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .pipeline-track-container::before {
+            content: '';
+            position: absolute;
+            left: 21px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: var(--border-color);
+        }
+        .pipeline-step-node {
+            display: grid;
+            grid-template-columns: 44px 1.5fr 3fr 1.5fr;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        .pipeline-indicator-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-master);
+            border: 3px solid var(--accent);
+            margin-left: 16px;
+            z-index: 2;
+            transition: var(--transition);
+        }
+        .pipeline-step-node:hover .pipeline-indicator-dot { background: var(--accent); transform: scale(1.2); }
+        .pipeline-meta-layer { font-weight: 700; font-size: 13px; color: var(--text-main); }
+        .pipeline-component-layer { font-size: 13px; color: var(--text-muted); }
+        .pipeline-target-status { text-align: right; }
+        .status-pill-clean { display: inline-block; font-size: 11px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.3px; }
+
+        /* Footer Architecture Console Elements */
+        .console-control-anchor { text-align: center; padding: 40px 0 20px 0; border-top: 1px solid var(--border-color); }
+        .action-link-btn { padding: 12px 30px; font-size: 13px; font-weight: 700; border-radius: 30px; background: #0f172a; color: white; display: inline-block; transition: var(--transition); letter-spacing: 0.3px; }
+        .action-link-btn:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(37,99,235,0.2); }
+        [data-theme="dark"] .action-link-btn { background: var(--accent); color: white; }
+
+        .portal-footer { margin-top: 30px; }
+        .portal-footer p { font-size: 12px; color: var(--text-light); }
+        .portal-footer span { font-size: 11px; color: var(--text-light); display: block; margin-top: 3px; opacity: 0.8; }
+    </style>
 </head>
-<body bgcolor="#f4f6f9" text="#222222">
+<body>
 
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Enterprise Structural Ecosystem</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
+    <script>
+        if (sessionStorage.getItem("userLoggedIn") !== "true") { window.location.href = "login.html"; }
+    </script>
+
+    <header class="portal-header">
+        <div class="header-logo-side">
+            <img src="logo.png" alt="Portal Logo" width="55" onerror="this.style.display='none'">
+        </div>
+        <div class="header-title-centered">
+            <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+            <h3>Enterprise Structural Ecosystem</h3>
+        </div>
+        <div class="header-meta-right">
+            <h3 id="liveHeaderUsername">Krishna Priya</h3>
+            <p>Register No: <b id="liveHeaderRollNo">23ITXXX</b></p>
+        </div>
     </header>
-    <br>
 
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#3b82f6" face="Arial"><b>About</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
+    <nav class="portal-nav">
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="#">Mock Interviews</a></li>
+            <li><a href="#">Aptitude Tests</a></li>
+            <li><a href="#">Coding Practice</a></li>
+            <li><a href="#">Resume Builder</a></li>
+            <li><a href="#">Reports</a></li>
+            <li class="active"><a href="about.html">About</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+        <div class="nav-controls">
+            <button class="theme-btn" id="themeTogglerDevice" onclick="executeThemeToggleLoop()">Dark Mode</button>
+        </div>
     </nav>
-    <br>
 
-    <section>
-        <table width="100%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center" bgcolor="#0f172a">
-                    <br>
-                    <h2><font color="#ffffff" face="Arial" size="6">Architecting Industry-Ready Professionals</font></h2>
-                    <p><font color="#94a3b8" face="Arial">Bridging the gap between standard engineering curriculums and high-scale corporate evaluation environments.</font></p>
-                    <br>
-                </td>
-            </tr>
-            <tr>
-                <td valign="top" style="padding-top: 30px;">
-                    <table width="100%" cellpadding="15" cellspacing="0" border="0">
-                        <tr>
-                            <td width="50%" valign="top">
-                                <h3><font color="#1e3a8a" face="Arial">Who We Are</font></h3>
-                                <p><font face="Arial" size="2" color="#334155" style="line-height: 1.6;">
-                                    The Smart Interview Preparation Portal is a state-of-the-art diagnostic and adaptive learning system designed specifically for technological engineering career paths. Rather than utilizing basic static question banks, our architecture emphasizes end-to-end simulation—empowering engineering aspirants to validate technical matrices, tackle system level programming scenarios, and survive intensive corporate behavioral loops.
-                                </font></p>
-                            </td>
-                            <td width="50%" valign="top" bgcolor="#f8fafc" style="border: 1px solid #e2e8f0; padding: 20px;">
-                                <h3><font color="#0f172a" face="Arial">Core Structural Metrics</font></h3>
-                                <hr color="#cbd5e1"><br>
-                                <table width="100%" cellpadding="6" cellspacing="0" border="0">
-                                    <tr><td width="10%">⚡</td><td><font face="Arial" size="2"><b>Deterministic Evaluation:</b> Real-time optimization telemetry indexes student capability curves instantly.</font></td></tr>
-                                    <tr><td width="10%">⚡</td><td><font face="Arial" size="2"><b>High-Fidelity Mocks:</b> Virtual panel diagnostics designed to simulate pressure behaviors.</font></td></tr>
-                                    <tr><td width="10%">⚡</td><td><font face="Arial" size="2"><b>Algorithmic Compilers:</b> Isolated test benches to run validation checks against extreme edge cases.</font></td></tr>
-                                </table>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+    <main class="main-container animate-flow">
 
-    <section>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td colspan="3" bgcolor="#f8fafc">
-                    <h3><font color="#0f172a" face="Arial">Our Three Pillars of Innovation</font></h3>
-                    <p><font color="#64748b" face="Arial" size="2">The foundational elements steering how we design workflows and parse performance data indices.</font></p>
-                </td>
-            </tr>
-            <tr>
-                <td width="33%" valign="top" bgcolor="#eff6ff" style="padding: 20px; border: 1px solid #bfdbfe;">
-                    <h4><font color="#1e40af" face="Arial">1. Adaptive Pathing</font></h4>
-                    <p><font face="Arial" size="2" color="#1e3a8a">The system tracks your algorithmic runtime execution performance and dynamically realigns subsequent problem parameters to address explicit engineering flaws.</font></p>
-                </td>
-                <td width="33%" valign="top" bgcolor="#f0fdf4" style="padding: 20px; border: 1px solid #bbf7d0;">
-                    <h4><font color="#166534" face="Arial">2. Enterprise Standard alignment</font></h4>
-                    <p><font face="Arial" size="2" color="#14532d">Every evaluation checklist item, runtime test vector, and design question is compiled from live technical parameters favored across top fintech and Tier-1 product sectors.</font></p>
-                </td>
-                <td width="34%" valign="top" bgcolor="#fffbeb" style="padding: 20px; border: 1px solid #fef3c7;">
-                    <h4><font color="#92400e" face="Arial">3. Integrity Driven Analytics</font></h4>
-                    <p><font face="Arial" size="2" color="#78350f">Ensuring clear, tamper-proof, and exportable data telemetry records showing a true view of student readiness index scores for placement governance reviews.</font></p>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+        <section class="hero-mesh-workspace">
+            <h2>Architecting Industry-Ready Professionals</h2>
+            <p>Bridging the deep engineering operational gaps between traditional technical curriculum layouts and high-performance production corporate placement metrics securely.</p>
+        </section>
 
-    <section>
-        <table width="100%" cellpadding="25" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td>
-                    <h3><font color="#1e3a8a" face="Arial">System Architecture & Processing Stack</font></h3>
-                    <p><font face="Arial" size="2" color="#475569">A high-level view of our processing stack ensuring security validation and isolated workspace compilation:</font></p>
-                    <hr color="#e2e8f0"><br>
+        <section class="asymmetric-narrative-block">
+            <div class="narrative-editorial-pane">
+                <h3>Who We Are</h3>
+                <p>
+                    The Smart Interview Preparation Portal is a state-of-the-art diagnostic and adaptive learning system designed specifically for technological engineering career paths. Rather than utilizing basic static question banks, our architecture emphasizes end-to-end simulation—empowering engineering aspirants to validate technical matrices, tackle system level programming scenarios, and survive intensive corporate behavioral loops safely.
+                </p>
+            </div>
+            
+            <div class="telemetry-minimal-stream">
+                <div class="stream-node-row">
+                    <div class="stream-icon-bullet">✓</div>
+                    <div class="stream-data-cell">
+                        <h4>Deterministic Evaluation Framework</h4>
+                        <p>Real-time optimization telemetry indexes student capability curves instantly without standard latency traps.</p>
+                    </div>
+                </div>
+                <div class="stream-node-row">
+                    <div class="stream-icon-bullet">✓</div>
+                    <div class="stream-data-cell">
+                        <h4>High-Fidelity Virtual Mock Panels</h4>
+                        <p>Virtual panel diagnostics explicitly designed to simulate advanced runtime pressure behavior tracking profiles.</p>
+                    </div>
+                </div>
+                <div class="stream-node-row">
+                    <div class="stream-icon-bullet">✓</div>
+                    <div class="stream-data-cell">
+                        <h4>Isolated Algorithmic Code Compilers</h4>
+                        <p>Isolated test benches optimized to compute execution vectors against extreme adversarial code edge cases.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-                    <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#cbd5e1">
-                        <tr bgcolor="#0f172a">
-                            <th align="left"><font color="white" face="Arial" size="2">Module Layer</font></th>
-                            <th align="left"><font color="white" face="Arial" size="2">Core Engine Component</font></th>
-                            <th align="left"><font color="white" face="Arial" size="2">Operational Target Value</font></th>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Security Gateway</font></b></td>
-                            <td><font face="Arial" size="2" color="#475569">Session Item Access Tokens</font></td>
-                            <td><font face="Arial" size="2" color="#16a34a">Zero Unauthorized Intrusions</font></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Resume Processing</font></b></td>
-                            <td><font face="Arial" size="2" color="#475569">Structured Layout Text Parsers</font></td>
-                            <td><font face="Arial" size="2" color="#16a34a">100% Tracking Format Compliance</font></td>
-                        </tr>
-                        <tr>
-                            <td><b><font face="Arial" size="2">Compiler Matrix</font></b></td>
-                            <td><font face="Arial" size="2" color="#475569">Isolated Automated Code Review Executions</font></td>
-                            <td><font face="Arial" size="2" color="#16a34a">Realtime Edge Case Code Analysis</font></td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+        <h3 class="section-minimal-title">Our Three Pillars of Innovation</h3>
+        <section class="pillars-borderless-matrix">
+            <div class="pillar-fluid-node" style="border-left-color: #2563eb;">
+                <h4>1. Adaptive Pathing Parameters</h4>
+                <p>The system tracks your algorithmic runtime execution performance and dynamically realigns subsequent problem parameters to address explicit engineering flaws.</p>
+            </div>
+            <div class="pillar-fluid-node" style="border-left-color: #10b981;">
+                <h4>2. Enterprise Protocol Alignment</h4>
+                <p>Every evaluation checklist item, runtime test vector, and design question is compiled from live technical parameters favored across top fintech sectors.</p>
+            </div>
+            <div class="pillar-fluid-node" style="border-left-color: #f59e0b;">
+                <h4>3. Integrity Analytics Dashboards</h4>
+                <p>Ensuring clear, tamper-proof, and exportable data telemetry records showing a true view of student readiness index scores for placement governance reviews.</p>
+            </div>
+        </section>
 
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure System Environment</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Architecture managed and deployed by <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </footer>
+        <section class="pipeline-stream-card">
+            <h3 class="section-minimal-title" style="margin-bottom:5px;">System Architecture Processing Pipeline</h3>
+            <p style="font-size:12px; color:var(--text-light); margin-bottom:20px;">Isolated sequential workspace compilation trace stream:</p>
+            
+            <div class="pipeline-track-container">
+                <div class="pipeline-step-node">
+                    <div class="pipeline-indicator-dot"></div>
+                    <div class="pipeline-meta-layer">Layer 01</div>
+                    <div class="pipeline-component-layer">Security Gateway Access Token Verification</div>
+                    <div class="pipeline-target-status"><span class="status-pill-clean">Zero Faults Verified</span></div>
+                </div>
+                <div class="pipeline-step-node">
+                    <div class="pipeline-indicator-dot"></div>
+                    <div class="pipeline-meta-layer">Layer 02</div>
+                    <div class="pipeline-component-layer">Resume Processing Automated Text Layout Parsers</div>
+                    <div class="pipeline-target-status"><span class="status-pill-clean">100% Compliant</span></div>
+                </div>
+                <div class="pipeline-step-node">
+                    <div class="pipeline-indicator-dot"></div>
+                    <div class="pipeline-meta-layer">Layer 03</div>
+                    <div class="pipeline-component-layer">Compiler Matrix Execution Run Sandbox Environment</div>
+                    <div class="pipeline-target-status"><span class="status-pill-clean">Active Telemetry</span></div>
+                </div>
+            </div>
+        </section>
 
+        <section class="console-control-anchor">
+            <a href="index.html" class="action-link-btn">← Return to Command Dashboard Instance</a>
+            
+            <div class="portal-footer">
+                <p>© 2026 Smart Interview Preparation Portal • Secure System Architecture Workspace</p>
+                <span>Architecture managed and deployed under index code ledger: <b id="liveFooterStudentStamp">Guest</b></span>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const retrievedUsername = sessionStorage.getItem("sessionUsername") || "Krishna Priya";
+        const retrievedRollNo = sessionStorage.getItem("sessionRollNo") || "23ITXXX";
+
+        document.getElementById("liveHeaderUsername").innerText = retrievedUsername;
+        document.getElementById("liveHeaderRollNo").innerText = retrievedRollNo;
+        document.getElementById("liveFooterStudentStamp").innerText = retrievedUsername + " (" + retrievedRollNo + ")";
+
+        function executeThemeToggleLoop() {
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            
+            if (bodyNode.getAttribute("data-theme") === "dark") {
+                bodyNode.removeAttribute("data-theme");
+                localStorage.setItem("portalTheme", "light");
+                toggler.innerText = "Dark Mode";
+            } else {
+                bodyNode.setAttribute("data-theme", "dark");
+                localStorage.setItem("portalTheme", "dark");
+                toggler.innerText = "Light Mode";
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const savedTheme = localStorage.getItem("portalTheme");
+            const bodyNode = document.documentElement;
+            const toggler = document.getElementById("themeTogglerDevice");
+            
+            if (savedTheme === "dark") {
+                bodyNode.setAttribute("data-theme", "dark");
+                if (toggler) toggler.innerText = "Light Mode";
+            }
+        });
+    </script>
 </body>
 </html>

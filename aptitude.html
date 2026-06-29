@@ -4,269 +4,852 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIP002 - Quantitative & Logical Aptitude Test Grid</title>
-    <script>
-        // Security Gate: Check active login session token
-        if (sessionStorage.getItem("userLoggedIn") !== "true") {
-            window.location.href = "login.html";
+    <style>
+        :root {
+            --bg-master: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        // Complete Database containing structured topics and nested telemetry data
-        const aptitudeDatabase = {
-            "quant-01": {
-                topic: "Permutations & Probability Matrix",
-                id: "Q-701",
-                question: "In how many distinct ways can the letters of the word <b>'MATRIX'</b> be arranged such that the vowels always occupy the even positions dynamically?",
-                options: ["A) 12 arrangements", "B) 36 arrangements", "C) 144 arrangements", "D) 720 arrangements"],
-                correctIndex: 1, // B is correct
-                explanation: "The word MATRIX has 6 letters: Consonants = M, T, R, X (4), Vowels = A, I (2). Even positions available are 2nd, 4th, and 6th (3 positions). We can select and arrange 2 vowels in 3 even positions in 3P2 = 6 ways. The remaining 4 consonants can be arranged in the remaining 4 positions in 4! = 24 ways. Total arrangements = 6 &times; 24 = 36 ways."
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg-master); color: var(--text-main); line-height: 1.5; padding-bottom: 40px;
+        }
+
+        .portal-header {
+            background-color: var(--bg-surface); border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow);
+        }
+        .header-brand { display: flex; align-items: center; gap: 1rem; }
+        .header-title h1 { font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
+        .header-title p { font-size: 0.85rem; color: var(--text-light); }
+        .user-badge { text-align: right; background: var(--primary-light); padding: 0.5rem 1rem; border-radius: var(--radius); border: 1px solid #dbeafe; }
+        .user-badge h3 { font-size: 0.95rem; color: var(--primary); font-weight: 700; }
+        .user-badge p { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; }
+
+        .portal-nav { background-color: #0f172a; padding: 0.75rem 2rem; display: flex; gap: 1.5rem; overflow-x: auto; }
+        .portal-nav a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+        .portal-nav a.active { color: var(--accent); font-weight: 700; }
+
+        .workspace-grid { max-width: 1440px; margin: 2rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items: start; }
+        .sidebar-panel { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .sidebar-header { background-color: #0f172a; color: var(--bg-surface); padding: 1rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.05em; }
+        
+        .module-accordion { border-bottom: 1px solid var(--border-color); }
+        .accordion-trigger { width: 100%; background: var(--bg-surface); border: none; padding: 1rem; text-align: left; font-size: 0.85rem; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-trigger:hover { background-color: var(--bg-surface-alt); }
+        .accordion-trigger::after { content: '▾'; font-size: 0.8rem; }
+        .module-accordion.open .accordion-trigger::after { transform: rotate(180deg); }
+        .accordion-content { background-color: var(--bg-surface-alt); max-height: 0; overflow: hidden; transition: max-height 0.25s ease-out; }
+        .module-accordion.open .accordion-content { max-height: 500px; overflow-y: auto; }
+        
+        .subtopic-list { list-style: none; padding: 0.5rem 0; }
+        .subtopic-item button { width: 100%; background: transparent; border: none; text-align: left; padding: 0.6rem 1.2rem; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .subtopic-item button:hover, .subtopic-item button.active { color: var(--accent); background-color: #e2e8f0; font-weight: 600; }
+        .sub-status { font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; background: #cbd5e1; color: var(--text-main); }
+        .sub-status.completed { background: var(--success); color: white; }
+
+        .content-arena { display: flex; flex-direction: column; gap: 1.5rem; }
+        .arena-card { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem; position: relative; }
+        
+        .arena-meta-row { background-color: var(--primary-light); border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .arena-topic-badge { font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+        .arena-id-badge { font-family: monospace; font-size: 0.85rem; font-weight: 700; color: var(--accent); background: #ffffff; padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid #cbd5e1; }
+        
+        .problem-statement { font-size: 1.05rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; background: var(--bg-master); padding: 1.25rem; border-radius: var(--radius); border-left: 4px solid var(--accent); }
+        
+        .options-grid { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .option-node { padding: 1rem 1.25rem; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius); cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: var(--transition); }
+        .option-node:hover { background-color: var(--bg-surface-alt); transform: translateX(4px); }
+        
+        .option-node.correct { background-color: var(--success) !important; border-color: #047857 !important; color: white !important; }
+        .option-node.incorrect { background-color: var(--danger) !important; border-color: #b91c1c !important; color: white !important; }
+
+        .feedback-panel { border: 1px solid var(--border-color); border-radius: var(--radius); margin-top: 1.5rem; overflow: hidden; box-shadow: var(--shadow); }
+        .feedback-header { padding: 1rem 1.25rem; font-weight: 700; font-size: 1rem; background: var(--bg-surface-alt); }
+        .feedback-body { background-color: var(--bg-surface); padding: 1.5rem; }
+        .solution-drawer { margin-top: 1rem; padding: 1.25rem; background: #fafafa; border-radius: var(--radius); border: 1px dashed var(--border-color); font-family: monospace; font-size: 0.9rem; color: #334155; line-height: 1.6; }
+
+        .pagination-container { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .question-indicator-pill { font-size: 0.85rem; font-weight: 700; color: var(--text-light); background: var(--bg-surface-alt); padding: 0.4rem 0.8rem; border-radius: 20px; }
+        .nav-button { background-color: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; font-size: 0.85rem; font-weight: 600; border-radius: var(--radius); cursor: pointer; transition: var(--transition); }
+        .nav-button:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+        .submit-btn { background-color: var(--success); color: white; }
+
+        .scorecard-view { display: none; background: white; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 2.5rem; text-align: center; box-shadow: var(--shadow); }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--accent); display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 1.5rem auto; }
+        .score-big { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+        .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0; }
+        .metric-card { background: var(--bg-master); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border-color); }
+        .metric-card h4 { font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; }
+        .metric-card p { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <header class="portal-header">
+        <div class="header-brand">
+            <div class="header-title">
+                <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+                <p>Quantitative Matrix Aptitude & Logical Reasoning Arenas</p>
+            </div>
+        </div>
+        <div class="user-badge">
+            <h3>Krishna Priya</h3>
+            <p>Reg No: 23ITXXX</p>
+        </div>
+    </header>
+
+    <nav class="portal-nav">
+        <a href="#" class="active">Aptitude Tests</a>
+        <a href="index.html">Dashboard</a>
+        <a href="coding.html">Coding Practice</a>
+        <a href="reports.html">Reports</a>
+    </nav>
+
+    <main class="workspace-grid">
+        <aside class="sidebar-panel" id="sidebarContainer"></aside>
+
+        <section class="content-arena">
+            <div class="arena-card" id="quizCardWindow">
+                <div class="arena-meta-row">
+                    <div class="arena-topic-badge" id="testTopicHeading">Loading Module...</div>
+                    <div class="arena-id-badge" id="questionIdLabel">ID: Q-000</div>
+                </div>
+
+                <div class="problem-container">
+                    <p class="problem-statement" id="mainQuestionText"></p>
+                </div>
+
+                <div class="options-grid" id="optionsContainer"></div>
+
+                <div class="feedback-panel" id="validationFeedbackBox" style="display: none;">
+                    <div class="feedback-header">Mathematical Core Proof Explanation:</div>
+                    <div class="feedback-body">
+                        <div class="solution-drawer" id="explanationText"></div>
+                    </div>
+                </div>
+
+                <div class="pagination-container">
+                    <button class="nav-button" id="prevBtn" onclick="navigateQuestion(-1)">← Previous</button>
+                    <div class="question-indicator-pill" id="questionCounterLabel">Question 1 of 10</div>
+                    <button class="nav-button" id="nextBtn" onclick="navigateQuestion(1)">Next →</button>
+                    <button class="nav-button submit-btn" id="submitSubtopicBtn" style="display:none;" onclick="calculateAndShowReport()">Submit Subtopic Test</button>
+                </div>
+            </div>
+
+            <div class="scorecard-view" id="scorecardWindow">
+                <h2>Performance Metrics Dashboard Evaluation</h2>
+                <p id="scorecardMetaTitle" style="color: var(--text-light); margin-top: 0.5rem;"></p>
+                <div class="score-circle">
+                    <span class="score-big" id="scorePercentageDisplay">0%</span>
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--text-light);">AGGREGATE</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Total Questions</h4>
+                        <p id="totalQuestionsDisplay">10</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Correct Answers</h4>
+                        <p id="correctAnswersDisplay" style="color: var(--success);">0</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Wrong Answers</h4>
+                        <p id="wrongAnswersDisplay" style="color: var(--danger);">0</p>
+                    </div>
+                </div>
+                <button class="nav-button" style="background-color: var(--accent);" onclick="resetShuffleAndRestartQuiz()">Try This Module Again (Shuffle)</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // High-fidelity Question Bank Template Configuration (7 Topics * 5 Subtopics * 10 Raw Questions)
+        const rawQuestionTemplateMap = {
+            "t1": {
+                name: "Quantitative Aptitude",
+                subs: [
+                    { name: "Permutations", items: [
+                        { q: "In how many ways can the letters of the word 'LEADER' be arranged?", o: ["720", "144", "360", "240"], c: 2, e: "LEADER has 6 letters where E is repeated twice. Total arrangements = 6! / 2! = 720 / 2 = 360." },
+                        { q: "How many 3-digit numbers can be formed from the digits 2, 3, 5, 6, 7, 9, which are divisible by 5 and none of the digits is repeated?", o: ["5", "10", "20", "30"], c: 2, e: "To be divisible by 5, the unit place must be 5 (1 choice). Remaining 2 places can be filled by 5 remaining digits: 5 * 4 = 20 ways." },
+                        { q: "In how many ways can a committee of 5 members be formed from 6 gentlemen and 4 ladies so that it contains at least 3 gentlemen?", o: ["186", "252", "200", "162"], c: 0, e: "Possibilities: (3G and 2L) + (4G and 1L) + (5G). (6C3 * 4C2) + (6C4 * 4C1) + (6C5 * 4C0) = (20 * 6) + (15 * 4) + (6 * 1) = 120 + 60 + 6 = 186." },
+                        { q: "Out of 7 consonants and 4 vowels, how many words of 3 consonants and 2 vowels can be formed?", o: ["210", "24400", "25200", "5040"], c: 2, e: "Select 3 consonants: 7C3 = 35. Select 2 vowels: 4C2 = 6. Total selection = 210. Arrange 5 chosen letters = 5! = 120. Total words = 210 * 120 = 25200." },
+                        { q: "In how many ways can a pack of 52 cards be divided equally among 4 players?", o: ["52! / (13!)^4", "52! / (13!)", "52! / 4!", "13! * 4"], c: 0, e: "First player gets 13 out of 52, second 13 out of 39... Formula reduces to 52! / (13! * 13! * 13! * 13!) = 52! / (13!)^4." },
+                        { q: "How many 4-letter words with or without meaning can be formed out of the letters of the word 'LOGARITHMS' if repetition is not allowed?", o: ["5040", "4050", "3024", "10000"], c: 0, e: "'LOGARITHMS' has 10 distinct letters. Number of 4-letter words = 10P4 = 10 * 9 * 8 * 7 = 5040." },
+                        { q: "There are 10 lamps in a hall. Each one of them can be switched on independently. The number of ways in which the hall can be illuminated is:", o: ["10^2", "1023", "1024", "2^10"], c: 1, e: "Each lamp has 2 options (On/Off). Total ways = 2^10 = 1024. Subtract 1 way where all lamps are off = 1023." },
+                        { q: "In how many different ways can the letters of the word 'MATHEMATICS' be arranged so that the vowels always come together?", o: ["120960", "4989600", "20160", "34560"], c: 0, e: "Vowels: A, E, A, I (4 letters, A repeats twice). Consonants: M, T, H, M, T, C, S (7 letters, M repeats twice, T repeats twice). Treat vowels as 1 block: 8 elements. Arrangements = (8! / (2!2!)) * (4! / 2!) = 10080 * 12 = 120960." },
+                        { q: "A box contains 2 white balls, 3 black balls and 4 red balls. In how many ways can 3 balls be drawn from the box, if at least one black ball is to be included in the draw?", o: ["32", "48", "64", "96"], c: 2, e: "Total balls = 9. Total ways to pick 3 balls = 9C3 = 84. Ways to pick 3 balls with NO black ball (from remaining 6 balls) = 6C3 = 20. At least one black ball = 84 - 20 = 64." },
+                        { q: "On a chessboard, what is the total number of squares of any size?", o: ["64", "204", "128", "256"], c: 1, e: "Total squares on an n x n grid is given by sum of squares of 1 to n. For chessboard (8x8): 1^2 + 2^2 + 3^2 + ... + 8^2 = (8 * 9 * 17) / 6 = 204." }
+                    ]},
+                    { name: "Relative Velocity", items: [
+                        { q: "Two trains 140 m and 160 m long are running at 60 km/hr and 40 km/hr respectively in opposite directions on parallel tracks. How long will they take to cross each other?", o: ["9 sec", "10.8 sec", "12 sec", "15 sec"], c: 1, e: "Relative speed = 60 + 40 = 100 km/hr = 100 * 5/18 = 250/9 m/s. Total distance = 140 + 160 = 300 m. Time = 300 / (250/9) = 10.8 seconds." },
+                        { q: "A thief is spotted by a policeman from a distance of 200 m. If the speed of the thief is 10 km/hr and the policeman is 11 km/hr, how far will the thief have run before he is overtaken?", o: ["1 km", "2 km", "1.5 km", "0.5 km"], c: 0, e: "Relative speed = 11 - 10 = 1 km/hr. Time to catch = 0.2 km / 1 km/hr = 0.2 hours. Distance run by thief = 10 km/hr * 0.2 hr = 2 km." },
+                        { q: "A boat moves downstream at 20 km/hr and upstream at 14 km/hr. Find the speed of the boat in still water.", o: ["17 km/hr", "3 km/hr", "16 km/hr", "15 km/hr"], c: 0, e: "Speed in still water = (Downstream + Upstream) / 2 = (20 + 14) / 2 = 17 km/hr." },
+                        { q: "A man can row 6 km/hr in still water. If the speed of the current is 2 km/hr, it takes him 3 hours to row to a place and come back. How far is the place?", o: ["8 km", "6 km", "12 km", "4 km"], c: 0, e: "Downstream = 8 km/hr, Upstream = 4 km/hr. Let distance be d. d/8 + d/4 = 3 => 3d/8 = 3 => d = 8 km." },
+                        { q: "A train passes a station platform in 36 seconds and a man standing on the platform in 20 seconds. If the speed of the train is 54 km/hr, what is the length of the platform?", o: ["240 m", "300 m", "360 m", "180 m"], c: 0, e: "Speed = 54 * 5/18 = 15 m/s. Train length = 15 * 20 = 300 m. Total distance for platform = 15 * 36 = 540 m. Platform length = 540 - 300 = 240 m." },
+                        { q: "Two boys starting from the same point walk in opposite directions at 3.5 km/hr and 4.5 km/hr respectively. How far apart will they be after 3 hours?", o: ["24 km", "12 km", "8 km", "15 km"], c: 0, e: "Relative speed in opposite directions = 3.5 + 4.5 = 8 km/hr. Distance in 3 hours = 8 * 3 = 24 km." },
+                        { q: "A 100m long train crosses a bridge of length 150m in 15 seconds. Find the speed of the train.", o: ["60 km/hr", "50 km/hr", "30 km/hr", "45 km/hr"], c: 0, e: "Total distance = 100 + 150 = 250 m. Speed = 250 / 15 = 50/3 m/s = (50/3) * 18/5 = 60 km/hr." },
+                        { q: "A bird flies at 20 km/hr relative to the air. A wind blows from East to West at 5 km/hr. What is the bird's speed relative to the ground if it flies due East?", o: ["25 km/hr", "15 km/hr", "20 km/hr", "10 km/hr"], c: 1, e: "Flying against wind: Relative speed = Bird speed - Wind speed = 20 - 5 = 15 km/hr." },
+                        { q: "Two cars start together from the same place moving in the same direction at 40 km/hr and 50 km/hr. How much time will they take to be 25 km apart?", o: ["2 hr", "2.5 hr", "3 hr", "1.5 hr"], c: 1, e: "Relative speed = 50 - 40 = 10 km/hr. Time = Distance / Speed = 25 / 10 = 2.5 hours." },
+                        { q: "A swimmer's speed in still water is 5 km/hr. If he swims across a river flowing at 3 km/hr, what is his resultant speed?", o: ["4 km/hr", "8 km/hr", "5.83 km/hr", "2 km/hr"], c: 2, e: "Perpendicular vectors: Resultant = sqrt(5^2 + 3^2) = sqrt(25 + 9) = sqrt(34) ≈ 5.83 km/hr." }
+                    ]},
+                    { name: "Time & Work", items: [
+                        { q: "A can do a work in 10 days and B in 15 days. If they work together, in how many days will they finish?", o: ["5 days", "6 days", "8 days", "7 days"], c: 1, e: "Combined 1-day work = 1/10 + 1/15 = 5/30 = 1/6. Days required = 6." },
+                        { q: "A is twice as good a workman as B and together they finish a piece of work in 18 days. In how many days will A alone finish the work?", o: ["27 days", "36 days", "54 days", "24 days"], c: 0, e: "Ratio of work done by A and B = 2:1. Let B's 1-day work = x, then A's = 2x. 3x = 1/18 => x = 1/54. A's 1-day work = 2/54 = 1/27. A finishes in 27 days." },
+                        { q: "A, B and C can do a piece of work in 20, 30 and 60 days respectively. In how many days can A do the work if he is assisted by B and C on every third day?", o: ["12 days", "15 days", "16 days", "18 days"], c: 1, e: "Day 1 & 2: A works alone = 1/20 + 1/20 = 2/20 = 1/10. Day 3: A+B+C work = 1/20 + 1/30 + 1/60 = 6/60 = 1/10. Work in 3 days = 1/10 + 1/10 = 1/5. To complete work (1 unit), it takes 3 * 5 = 15 days." },
+                        { q: "4 men and 6 women can complete a work in 8 days, while 3 men and 7 women can complete it in 10 days. In how many days will 10 women complete it?", o: ["35 days", "40 days", "45 days", "50 days"], c: 1, e: "By equating total work: 8(4M + 6W) = 10(3M + 7W) => 32M + 48W = 30M + 70W => 2M = 22W => 1M = 11W. Total work in terms of women = 8(4*11W + 6W) = 400W days. 10 women will take 400 / 10 = 40 days." },
+                        { q: "A can finish a work in 18 days and B can do the same work in half the time taken by A. Then, working together, what part of the same work can they finish in a day?", o: ["1/6", "1/9", "2/5", "2/7"], c: 0, e: "B takes 9 days. Together 1 day work = 1/18 + 1/9 = 3/18 = 1/6." },
+                        { q: "If 12 men or 18 women can reap a field in 14 days, then the number of days required by 8 men and 16 women to reap the same field is:", o: ["5 days", "7 days", "8 days", "9 days"], c: 3, e: "12M = 18W => 1M = 1.5W. 8M + 16W = 8(1.5W) + 16W = 28W. If 18W take 14 days, 28W will take (18 * 14) / 28 = 9 days." },
+                        { q: "A and B can do a piece of work in 72 days, B and C in 120 days, A and C in 90 days. In what time can A alone do it?", o: ["120 days", "80 days", "100 days", "144 days"], c: 0, e: "2(A+B+C)'s 1-day work = 1/72 + 1/120 + 1/90 = 12/360 = 1/30. A+B+C = 1/60. A = (1/60) - (B+C) = 1/60 - 1/120 = 1/120. A alone takes 120 days." },
+                        { q: "A can do a piece of work in 4 hours, B and C together can do it in 3 hours, while A and C together can do it in 2 hours. How long will B alone take to do it?", o: ["8 hours", "10 hours", "12 hours", "24 hours"], c: 2, e: "A's work = 1/4. A+C = 1/2 => C = 1/2 - 1/4 = 1/4. B+C = 1/3 => B = 1/3 - 1/4 = 1/12. B alone takes 12 hours." },
+                        { q: "X and Y can do a piece of work in 20 days and 12 days respectively. X started the work alone and then after 4 days Y joined him till the completion of the work. How long did the work last?", o: ["6 days", "10 days", "15 days", "8 days"], c: 1, e: "X's 4 days work = 4/20 = 1/5. Remaining work = 4/5. Combined 1-day work = 1/20 + 1/12 = 8/60 = 2/15. Time for remaining work = (4/5) / (2/15) = 6 days. Total time = 4 + 6 = 10 days." },
+                        { q: "3 men, 4 women and 6 children can complete a work in 7 days. A woman does double the work a man does and a child does half the work a man does. How many women alone can complete this work in 7 days?", o: ["7", "8", "12", "9"], c: 0, e: "Let Man's efficiency = 1, Woman = 2, Child = 0.5. Total daily work = 3(1) + 4(2) + 6(0.5) = 3 + 8 + 3 = 14 units. Total work = 14 * 7 = 98 units. Number of women required for 7 days = 98 / (7 * 2) = 7 women." }
+                    ]},
+                    { name: "Percentage Matrix", items: [
+                        { q: "If A's salary is 20% less than B's salary, then how much percent is B's salary more than A's?", o: ["20%", "25%", "16.66%", "30%"], c: 1, e: "Formula: [R / (100 - R)] * 100 = [20 / 80] * 100 = 25%." },
+                        { q: "In an election between two candidates, one got 55% of the total valid votes, 20% of the votes were invalid. If the total number of votes was 7500, what was the number of valid votes the other candidate got?", o: ["2700", "2900", "3000", "3100"], c: 0, e: "Valid votes = 80% of 7500 = 6000. Other candidate gets 45% of valid votes = 0.45 * 6000 = 2700." },
+                        { q: "Two students appeared at an examination. One of them secured 9 marks more than the other and his marks was 56% of the sum of their marks. The marks obtained by them are:", o: ["42, 33", "44, 35", "41, 32", "39, 30"], c: 0, e: "Let marks be x and x+9. x+9 = 0.56(2x+9) => x+9 = 1.12x + 5.04 => 0.12x = 3.96 => x = 33. Marks are 42 and 33." },
+                        { q: "A fruit seller had some apples. He sells 40% apples and still has 420 apples. Originally, he had:", o: ["588 apples", "600 apples", "672 apples", "700 apples"], c: 3, e: "Remaining apples = 60% of total = 420. Total = 420 / 0.6 = 700." },
+                        { q: "What percentage of numbers from 1 to 70 have 1 or 9 in the unit's digit?", o: ["14%", "20%", "21%", "10%"], c: 1, e: "Numbers ending in 1 or 9: 1,9,11,19,21,29,31,39,41,49,51,59,61,69 (14 numbers). Percentage = (14/70) * 100 = 20%." },
+                        { q: "If the price of a product is increased by 15%, then by how much percentage should the consumption be reduced to keep the expenditure same?", o: ["15%", "13.04%", "16.66%", "12%"], c: 1, e: "Reduction = (15 / 115) * 100 = 300/23 % ≈ 13.04%." },
+                        { q: "A student has to obtain 33% of the total marks to pass. He got 125 marks and failed by 40 marks. The maximum marks are:", o: ["500", "600", "800", "400"], c: 0, e: "Pass marks = 125 + 40 = 165. 33% of Max Marks = 165 => Max Marks = 165 / 0.33 = 500." },
+                        { q: "Population of a town increase 5% annually. If its present population is 92610, what was it 3 years ago?", o: ["80000", "75000", "85000", "90000"], c: 0, e: "P * (1 + 5/100)^3 = 92610 => P * (21/20)^3 = 92610 => P * 9261 / 8000 = 92610 => P = 80000." },
+                        { q: "If 80% of A = 50% of B and B = x% of A, then the value of x is:", o: ["40", "80", "160", "150"], c: 2, e: "0.8A = 0.5B => B = 1.6A. Since B = x% of A, x = 160." },
+                        { q: "If the radius of a circle is diminished by 10%, then its area is diminished by:", o: ["10%", "19%", "20%", "36%"], c: 1, e: "Net change formula: -10 - 10 + (-10 * -10)/100 = -20 + 1 = -19%." }
+                    ]},
+                    { name: "Profit & Loss", items: [
+                        { q: "A person sells an article for Rs. 651 and loses 7%. Find the cost price of the article.", o: ["Rs. 700", "Rs. 600", "Rs. 699", "Rs. 750"], c: 0, e: "CP = SP * 100 / (100 - Loss%) = 651 * 100 / 93 = 7 * 100 = 700." },
+                        { q: "A cost price of 20 articles is same as the selling price of x articles. If the profit is 25%, then the value of x is:", o: ["15", "16", "18", "25"], c: 1, e: "Profit% = [(CP items - SP items) / SP items] * 100 => 25 = [(20 - x) / x] * 100 => x = 4(20 - x) => 5x = 80 => x = 16." },
+                        { q: "An item is sold at a profit of 20%. If both the cost price and selling price are reduced by Rs. 20, the profit would be 10% more. Find the cost price.", o: ["Rs. 60", "Rs. 80", "Rs. 100", "Rs. 120"], c: 0, e: "Let CP = x, SP = 1.2x. New CP = x-20, New SP = 1.2x-20. New profit = 30%. 1.3(x-20) = 1.2x-20 => 1.3x - 26 = 1.2x - 20 => 0.1x = 6 => x = 60." },
+                        { q: "A shopkeeper cheats 10% while buying as well as selling using false weights. Find his total profit percentage.", o: ["20%", "21%", "22%", "10%"], c: 1, e: "Successive percentage addition: 10 + 10 + (10 * 10)/100 = 21%." },
+                        { q: "If a man were to sell his chair for Rs. 720, he would lose 25%. To gain 25%, the selling price should be:", o: ["Rs. 1200", "Rs. 960", "Rs. 1000", "Rs. 1080"], c: 0, e: "75% of CP = 720 => CP = 960. Required SP = 960 * 1.25 = 1200." },
+                        { q: "A dishonest dealer professes to sell his goods at cost price but uses a weight of 960 gms for a kg. Find his gain percent.", o: ["4%", "4.16%", "4.33%", "3.75%"], c: 1, e: "Gain% = [Error / (True Value - Error)] * 100 = [40 / 960] * 100 = 100 / 24 = 4.16%." },
+                        { q: "By selling 33 meters of cloth, a person gains the cost price of 11 meters. Find the gain percentage.", o: ["33.33%", "25%", "50%", "11%"], c: 0, e: "Gain% = (Gain CP / Cloth Sold) * 100 = (11 / 33) * 100 = 33.33%." },
+                        { q: "The percentage profit earned by selling an article for Rs. 1920 is equal to the percentage loss incurred by selling the same article for Rs. 1280. At what price should the article be sold to make 25% profit?", o: ["Rs. 2000", "Rs. 1600", "Rs. 1800", "Rs. 2200"], c: 0, e: "CP = (1920 + 1280) / 2 = 1600. To make 25% profit: 1600 * 1.25 = 2000." },
+                        { q: "A trader marks his goods 20% above the cost price and allows a discount of 10%. What is his gain percent?", o: ["10%", "8%", "12%", "6%"], c: 1, e: "Net effect = +20 - 10 - (20 * 10)/100 = 10 - 2 = 8%." },
+                        { q: "If the markdown discount on an item is 40%, and then a subsequent clearance discount of 20% is applied, what is the single equivalent discount?", o: ["60%", "50%", "52%", "48%"], c: 2, e: "Equivalent discount = d1 + d2 - (d1*d2)/100 = 40 + 20 - (40*20)/100 = 60 - 8 = 52%." }
+                    ]}
+                ]
             },
-            "quant-02": {
-                topic: "Time, Speed & Relative Velocity",
-                id: "Q-705",
-                question: "Two execution pipes express data packets from stations A and B towards each other at 45 km/h and 54 km/h. When they cross, the second packet loop has traveled 36 km more than the first. Compute the total distance parameter between A and B.",
-                options: ["A) 324 km", "B) 396 km", "C) 420 km", "D) 198 km"],
-                correctIndex: 1, // B is correct
-                explanation: "Let the time taken to meet be 't' hours. Distance by Train 2 = 54t, Distance by Train 1 = 45t. Given: 54t - 45t = 36 &rArr; 9t = 36 &rArr; t = 4 hours. Total Distance = Sum of distances = 45(4) + 54(4) = 180 + 216 = 396 km."
+            "t2": {
+                name: "Logical Reasoning",
+                subs: [
+                    { name: "Syllogisms", items: [
+                        { q: "Statements: All bags are pockets. All pockets are pouches. Conclusions: I. All bags are pouches. II. Some pouches are bags.", o: ["Only I follows", "Only II follows", "Neither I nor II follows", "Both I and II follow"], c: 3, e: "Since bags are subset of pockets, and pockets are subset of pouches, bags are fully inside pouches. Hence both statements follow logically." },
+                        { q: "Statements: Some cats are kittens. All kittens are sweet. Conclusions: I. All sweet things are kittens. II. Some cats are sweet.", o: ["Only I follows", "Only II follows", "Both follow", "Neither follows"], c: 1, e: "Intersection of cats and kittens is sweet because all kittens are sweet. Hence, some cats are sweet. Conclusion I doesn't follow." },
+                        { q: "Statements: All pencils are bricks. No brick is fruit. Conclusions: I. No pencil is fruit. II. Some bricks are pencils.", o: ["Only I follows", "Only II follows", "Neither follows", "Both follow"], c: 3, e: "Pencils are inside bricks, bricks have no overlap with fruits. Therefore, no pencil can touch fruit. Also, since all pencils are bricks, some bricks are pencils." },
+                        { q: "Statements: Some actors are singers. All singers are dancers. Conclusions: I. Some actors are dancers. II. No singer is actor.", o: ["Only I follows", "Only II follows", "Both follow", "Neither follows"], c: 0, e: "Since some actors are singers and all singers are dancers, those common actors are definitely dancers." },
+                        { q: "Statements: All cleared students are smart. No smart student is lazy. Conclusions: I. No lazy student is cleared. II. Some smart students are cleared.", o: ["Only I follows", "Only II follows", "Neither follows", "Both follow"], c: 3, e: "Cleared students are inside smart. Smart doesn't intersect with lazy. So lazy cannot be cleared. Also some smart are cleared." },
+                        { q: "Statements: Some papers are books. All books are journals. Conclusions: I. Some journals are papers. II. Some papers are journals.", o: ["Only I follows", "Only II follows", "Neither follows", "Both follow"], c: 3, e: "Books overlap papers, books are inside journals, so journals overlap papers in both bidirectional directions." },
+                        { q: "Statements: All metals are heavy. All heavy objects are dense. Conclusions: I. All dense objects are metals. II. All metals are dense.", o: ["Only I", "Only II", "Both", "Neither"], c: 1, e: "Metals ⊂ Heavy ⊂ Dense. Thus all metals are dense, but inverse is not guaranteed." },
+                        { q: "Statements: No man is a monkey. John is a man. Conclusions: I. John is not a monkey. II. All men are not John.", o: ["Only I follows", "Only II follows", "Both follow", "Neither follows"], c: 0, e: "Since John is a man, and no man is a monkey, John is guaranteed to not be a monkey." },
+                        { q: "Statements: Some keys are locks. Some locks are doors. Conclusions: I. Some keys are doors. II. No key is door.", o: ["Only I follows", "Only II follows", "Either I or II follows", "Neither follows"], c: 2, e: "This forms a complementary pair (Some and No) between the same entities (keys and doors), so either they have an overlap or they do not." },
+                        { q: "Statements: All stars are planets. All planets are round. Conclusions: I. All round things are stars. II. All stars are round.", o: ["Only I follows", "Only II follows", "Both follow", "Neither follows"], c: 1, e: "Stars are subset of planets which are subset of round. Hence all stars are round." }
+                    ]},
+                    { name: "Blood Relations", items: [
+                        { q: "Pointing to a photograph, a man said, 'I have no brother or sister but that man's father is my father's son.' Whose photograph was it?", o: ["His own", "His son's", "His father's", "His nephew's"], c: 1, e: "Since he has no brother or sister, 'my father's son' is himself. So the man's father is himself, meaning it's his son's photo." },
+                        { q: "A's mother is sister of B and daughter of C. D is daughter of B and sister of E. How is C related to E?", o: ["Grandmother", "Grandfather", "Mother", "Grandmother or Grandfather"], c: 3, e: "C is the parent of B. B's gender is unknown, making C the grandfather or grandmother of E depending on gender records." },
+                        { q: "If A is the brother of B; B is the sister of C; and C is the father of D, how D is related to A?", o: ["Brother", "Sister", "Nephew or Niece", "Uncle"], c: 2, e: "A, B, C are siblings (C is male). D is C's child. D's gender is unknown, so D is either Nephew or Niece to A." },
+                        { q: "Given that: 1. A is brother of B. 2. C is father of A. 3. D is brother of E. 4. E is daughter of B. Then uncle of D is?", o: ["A", "B", "C", "E"], c: 0, e: "D and E are children of B. A is B's brother, so A is the maternal uncle of D." },
+                        { q: "Introducing a man, a woman said, 'He is the only son of my mother's mother.' How is the woman related to the man?", o: ["Mother", "Cousin", "Niece", "Aunt"], c: 2, e: "Mother's mother is maternal grandmother. Grandmother's only son is maternal uncle. Woman is niece to her maternal uncle." },
+                        { q: "Deepak said to Nitin, 'That boy playing with the football is the younger of the two brothers of the daughter of my father's wife.' How is the boy related to Deepak?", o: ["Son", "Brother", "Cousin", "Brother-in-law"], c: 1, e: "Father's wife is mother. Daughter of mother is sister. Sister's brother is Deepak's brother." },
+                        { q: "If P + Q means P is the husband of Q; P / Q means P is the sister of Q and P * Q means P is the son of Q, then which indicates A is the daughter of B?", o: ["A / D * B", "D / A * B", "B * D / A", "None of these"], c: 3, e: "Check option evaluations. None map A explicitly as a female daughter of B under these operations." },
+                        { q: "Pointing to a lady, a man said, 'The son of her only brother is the brother of my wife.' How is the lady related to the man?", o: ["Mother's sister", "Grandmother", "Sister of father-in-law", "Maternal Aunt"], c: 2, e: "Wife's brother is brother-in-law. Brother-in-law's father is father-in-law. Father-in-law's sister is the lady." },
+                        { q: "A and B are a married couple. X and Y are brothers. X is the brother of A. How is Y related to B?", o: ["Brother-in-law", "Brother", "Cousin", "Uncle"], c: 0, e: "X and Y are brothers of A. Therefore, Y is the brother-in-law of A's spouse B." },
+                        { q: "B is the father of Q. B has only two children. Q is the brother of R. R is the daughter of P. A is a granddaughter of P. S is the father of A. How is S related to Q?", o: ["Brother", "Brother-in-law", "Son", "Cousin"], c: 1, e: "R is Q's sister. R is P's daughter (and B's daughter). S is father of A, and since A is granddaughter, S must be married to R. So S is Q's brother-in-law." }
+                    ]},
+                    { name: "Number Series", items: [
+                        { q: "Look at this series: 2, 1, (1/2), (1/4), ... What number should come next?", o: ["1/3", "1/8", "2/8", "1/16"], c: 1, e: "Each number is half of the previous number. (1/4) * (1/2) = 1/8." },
+                        { q: "Look at this series: 7, 10, 8, 11, 9, 12, ... What number should come next?", o: ["7", "10", "12", "13"], c: 1, e: "Alternating patterns: +3, -2, +3, -2. 12 - 2 = 10." },
+                        { q: "Look at this series: 36, 34, 30, 28, 24, ... What number should come next?", o: ["20", "22", "23", "26"], c: 1, e: "Alternating subtraction intervals of 2 and 4: 36-2=34, 34-4=30, 30-2=28, 28-4=24. Next is 24-2 = 22." },
+                        { q: "Look at this series: 22, 21, 23, 22, 24, 23, ... What number should come next?", o: ["22", "24", "25", "26"], c: 2, e: "Alternating subtraction/addition: -1, +2, -1, +2... 23 + 2 = 25." },
+                        { q: "Look at this series: 53, 53, 40, 40, 27, 27, ... What number should come next?", o: ["12", "14", "27", "53"], c: 1, e: "Pairs of numbers decreasing by 13: 53-13=40, 40-13=27, 27-13=14." },
+                        { q: "Which number replaces the question mark? 3, 5, 9, 17, 33, ?", o: ["65", "45", "50", "55"], c: 0, e: "Pattern is (Previous * 2) - 1. (33 * 2) - 1 = 65." },
+                        { q: "Find the missing term: 6, 11, 21, 36, 56, ?", o: ["66", "76", "81", "91"], c: 2, e: "Differences are consecutive multiples of 5: +5, +10, +15, +20. Next is +25: 56 + 25 = 81." },
+                        { q: "Complete the series: 4, 9, 25, 49, 121, ?", o: ["144", "169", "196", "225"], c: 1, e: "Squares of prime numbers: 2^2, 3^2, 5^2, 7^2, 11^2. Next prime is 13, 13^2 = 169." },
+                        { q: "Identify the wrong number in the series: 1, 4, 9, 16, 24, 36, 49", o: ["9", "16", "24", "36"], c: 2, e: "The series represents perfect squares. 25 should be there instead of 24." },
+                        { q: "Find the next item: 2, 3, 5, 8, 13, 21, ?", o: ["29", "32", "34", "35"], c: 2, e: "Fibonacci pattern sequence: 2+3=5, 3+5=8, 5+8=13, 8+13=21. Next is 13+21 = 34." }
+                    ]},
+                    { name: "Seating Arrangement", items: [
+                        { q: "A, B, C, D and E are sitting on a bench facing North. A is next to B, C is next to D, D is not sitting with E who is on the left end of the bench. C is on the second position from the right. A is to the right of B and E. A and C are sitting together. In which position is A?", o: ["Between B and D", "Between B and C", "Between E and D", "Between C and E"], c: 1, e: "Arrangement resolves from left to right as: E, B, A, C, D. Therefore, A is between B and C." },
+                        { q: "Four girls P, Q, R, S are sitting in a circle facing the center. Q is to the immediate left of R. P is between S and R. Who is to the immediate left of S?", o: ["P", "Q", "R", "Cannot determine"], c: 1, e: "Arrangement clockwise order matches: S, P, R, Q. Left of S is Q." },
+                        { q: "Five individuals are standing in a queue. J is behind N but ahead of P. K is ahead of Y but behind P. Who is last in the queue?", o: ["J", "P", "Y", "K"], c: 2, e: "Queue order from front to back is N, J, P, K, Y. Y is last." },
+                        { q: "Six people A, B, C, D, E, F are sitting in a circle facing the center. B is between F and D. E is between A and C. F is to the left of D. Who is opposite to F?", o: ["A", "B", "C", "E"], c: 3, e: "Evaluating cross coordinates sets E completely opposite to F." },
+                        { q: "In a row of 21 girls, when Monika was shifted by four places towards the right, she became 12th from the left end. What was her earlier position from the right end of the row?", o: ["14th", "12th", "13th", "10th"], c: 0, e: "New position = 12th from left. Old position = 12 - 4 = 8th from left. Position from right = (21 - 8) + 1 = 14th." },
+                        { q: "Six friends P, Q, R, S, T and U are sitting in a row facing North. U is at the immediate center of T and R. P is at an extreme end. Q is immediate neighbor of P. Who is at the other extreme end?", o: ["S", "T", "U", "Data inadequate"], c: 3, e: "Without definitive indicators for T/R/S endpoints, the other end data stays inadequate." },
+                        { q: "Five boys are sitting in a circle facing inwards. Rakesh is between Mukesh and Suresh. Amit is to the left of Anil. Mukesh is to the left of Amit. Who is to the immediate right of Rakesh?", o: ["Mukesh", "Suresh", "Amit", "Anil"], c: 1, e: "Clockwise arrangement maps: Rakesh, Suresh, Anil, Amit, Mukesh. Right of Rakesh is Suresh." },
+                        { q: "A, B, C, D, E are sitting in a line. C is in the middle. A is at one end. B is to the immediate right of C. Where is E sitting?", o: ["At the other extreme end", "Next to A", "Between A and C", "Cannot be determined"], c: 0, e: "A is at one end (say left). C is middle. B is right of C. That leaves E at the right extreme end." },
+                        { q: "Six people are sitting in two parallel rows containing 3 people each. Row 1: X, Y, Z face South. Row 2: P, Q, R face North. Q is opposite Y. Z is at extreme left of his row. Who faces P?", o: ["X", "Y", "Z", "Data missing"], c: 2, e: "By elimination tracking layouts, Z lines up directly opposite to P." },
+                        { q: "Seven people are standing in a line. M is exactly between K and L. P is to the immediate right of L. N is to the left of K. Who is in the exact center?", o: ["M", "K", "L", "Data inadequate"], c: 0, e: "Sequence constructs linearly as N-K-M-L-P. M is at the exact midpoint." }
+                    ]},
+                    { name: "Coding-Decoding", items: [
+                        { q: "If in a certain language, CHARCOAL is coded as 45162317 and MORAL is coded as 29617, how is ALLOCHRE coded?", o: ["17735642", "17723654", "17736542", "17726345"], c: 2, e: "Direct character matching: A=1, L=7, O=6, C=4, H=5, R=6, E=2. Maps ALLOCHRE to 17736542." },
+                        { q: "If DELHI is coded as CCIDD, how would you code BOMBAY?", o: ["AMJXVS", "AJMTVT", "AMIXVS", "AMJXVT"], c: 0, e: "Subtractions decrease progressively: -1, -2, -3, -4, -5. B(-1)=A, O(-2)=M, M(-3)=J, B(-4)=X, A(-5)=V, Y(-6)=S." },
+                        { q: "In a certain code, COMPUTER is written as RFUVQNPC. How is MEDICINE written in that code?", o: ["EODJEFJM", "EOSDEJFM", "MFEJDJOE", "EODJMIEF"], c: 0, e: "Reverse order tracking with progressive shift (+1) inside internal elements bounds." },
+                        { q: "If MACHINE is coded as 19-7-9-14-15-20-11, then how will you code DANGER?", o: ["10-7-20-13-11-24", "11-7-20-16-11-24", "13-7-20-9-11-25", "10-8-20-13-11-24"], c: 0, e: "Each letter position index is added by 6. D(4+6=10), A(1+6=7), N(14+6=20), G(7+6=13), E(5+6=11), R(18+6=24)." },
+                        { q: "If 'GIVE' is coded as '5137' and 'BAT' is coded as '924', how is 'GATE' coded?", o: ["5427", "5247", "5724", "2547"], c: 1, e: "Direct character value matches: G=5, A=2, T=4, E=7 => 5247." },
+                        { q: "In a code, 'APPLE' is written as 'ETTLI'. What is the code for 'GRAPE'?", o: ["KVEPI", "KVETI", "KREPI", "LVEPI"], c: 0, e: "Vowels shift along vowel nodes while consonants step forward +4 increments." },
+                        { q: "If cloud is called white, white is called rain, rain is called green, green is called air, air is called blue, where do birds fly?", o: ["air", "blue", "green", "white"], c: 1, e: "Birds fly in 'air', and according to the data code system, 'air' is called 'blue'." },
+                        { q: "If C = 3 and FEAR = 30, then HAIR = ?", o: ["35", "36", "30", "32"], c: 1, e: "Sum of alphabetical position numbers: H(8) + A(1) + I(9) + R(18) = 36." },
+                        { q: "In a certain code language, '3a, 2b, 7c' means 'truth is eternal'; '7c, 9a, 8b' means 'enmity is bitter'. Which code digit means 'is'?", o: ["3a", "2b", "7c", "8b"], c: 2, e: "'7c' is the common factor code block matching the common word string element 'is'." },
+                        { q: "If 'TAP' is coded as 'SZO', then 'FREEZE' is coded as:", o: ["EQDDYD", "EQDDKD", "EQDDYD", "EQDDIYD"], c: 0, e: "Each character undergoes a fixed backward letter shift step of -1. FREEZE becomes EQDDYD." }
+                    ]}
+                ]
             },
-            "logic-01": {
-                topic: "Syllogisms & Analytical Logic",
-                id: "L-301",
-                question: "<b>Statements:</b> All Compilers are Interpreters. No Interpreter is an Assembler. Some Assemblers are Linkers.<br><b>Conclusions:</b> I. No Compiler is an Assembler. II. Some Linkers are Interpreters.",
-                options: ["A) Only conclusion I follows", "B) Only conclusion II follows", "C) Both I and II follow", "D) Neither I nor II follows"],
-                correctIndex: 0, // A is correct
-                explanation: "Since all Compilers are inside Interpreters, and no Interpreter can touch an Assembler, it is a logical certainty that no Compiler can ever be an Assembler. Conclusion I is strictly valid. There is no definite link between Linkers and Interpreters, so II does not follow."
+            "t3": {
+                name: "Verbal Ability",
+                subs: [
+                    { name: "Idiom Core", items: [
+                        { q: "What does the idiom 'To spill the beans' mean?", o: ["To cook well", "To reveal a secret accidentally", "To cause an argument", "To complete a task"], c: 1, e: "Spilling the beans means letting a secret slip out into public awareness." },
+                        { q: "Identify the meaning of 'Bite the bullet'.", o: ["Face a grim situation with courage", "To get angry", "To act rashly", "To back down"], c: 0, e: "Biting the bullet means forcing yourself to do something difficult or unpleasant." },
+                        { q: "What is meant by 'Burn the midnight oil'?", o: ["Waste energy", "Work late into the night", "To be wealthy", "To make noise"], c: 1, e: "Refers historically to using oil lamps to study or work deep into night frames." },
+                        { q: "What does 'A blessing in disguise' denote?", o: ["An apparent misfortune that has good results", "A hidden enemy", "A fake religious token", "Sudden clear success"], c: 0, e: "Something that seems bad at first but results in something good later." },
+                        { q: "Meaning of 'Through thick and thin'?", o: ["In both good and bad times", "To become thin", "To act aggressively", "With great difficulty"], c: 0, e: "Supporting or staying with someone through all circumstances, no matter how difficult." },
+                        { q: "What does 'Take it with a grain of salt' mean?", o: ["To add spice to food", "To view something with skepticism", "To accept fully", "To feel offended"], c: 1, e: "To understand that something is likely exaggerated and should not be taken as absolute truth." },
+                        { q: "Meaning of 'Under the weather'?", o: ["To be traveling", "Feeling slightly sick", "To enjoy rain", "To be short of money"], c: 1, e: "Common idiom representing feeling unwell or slightly ill." },
+                        { q: "What does 'Piece of cake' signify?", o: ["A delicious dessert", "A very easy task", "A shared responsibility", "A celebration"], c: 1, e: "Used to describe an action or job that is simple or effortless to execute." },
+                        { q: "Meaning of 'Back to the drawing board'?", o: ["To paint a picture", "Start over after a failure", "To recall past events", "To follow instructions"], c: 1, e: "To start planning a baseline approach again because a previous attempt failed completely." },
+                        { q: "What does 'Pull someone's leg' mean?", o: ["To trip them", "To joke or tease them playfully", "To insult someone", "To render physical assistance"], c: 1, e: "Playfully fooling or teasing someone by telling them something untrue." }
+                    ]},
+                    { name: "Error Detection", items: [
+                        { q: "Find the error part: 'He inside discussed (A) / about the matter (B) / for over an hour (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 1, e: "'Discuss' is a transitive verb; it does not take the preposition 'about' immediately after it." },
+                        { q: "Find the error part: 'Neither of the (A) / two candidates (B) / were selected (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 2, e: "'Neither' is a singular pronoun subject base, so it requires the singular verb form 'was selected' instead of 'were'." },
+                        { q: "Find the error part: 'She is more taller (A) / than her sister (B) / in the family (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 0, e: "Double comparatives ('more taller') are grammatically incorrect. Use only 'taller'." },
+                        { q: "Find the error part: 'Scarcely had he left (A) / than it started (B) / raining heavily (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 1, e: "'Scarcely' must be followed by 'when' or 'before', not 'than'." },
+                        { q: "Find the error part: 'The furniture (A) / in this room (B) / are broken (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 2, e: "'Furniture' is an uncountable noun aggregate and always takes a singular verb ('is broken')." },
+                        { q: "Find the error part: 'One of my friends (A) / are going (B) / to America (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 1, e: "The subject is 'One', which is singular. Thus the verb should be 'is going'." },
+                        { q: "Find the error part: 'Supposing if (A) / it rains (B) / what shall we do? (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 0, e: "'Supposing' and 'if' mean the same thing here. Using them together creates a redundancy error." },
+                        { q: "Find the error part: 'The quality of (A) / these items (B) / are not good (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 2, e: "The true subject is 'quality' (singular), so the verb must be 'is not good'." },
+                        { q: "Find the error part: 'He has been working (A) / here since (B) / five years (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 1, e: "For a duration of time ('five years'), use 'for' instead of 'since'." },
+                        { q: "Find the error part: 'I look forward (A) / to meet you (B) / at the gala (C) / No error (D)'", o: ["A", "B", "C", "D"], c: 1, e: "The phrase 'look forward to' must be followed by a gerund noun form ('meeting you')." }
+                    ]},
+                    { name: "Synonyms", items: [
+                        { q: "What is a matching synonym for 'ABANDON'?", o: ["Retain", "Forsake", "Adopt", "Cherish"], c: 1, e: "To abandon means to leave or forsake an active entity path completely." },
+                        { q: "Find the synonym for 'CANDID'.", o: ["Deceitful", "Frank", "Vague", "Reserved"], c: 1, e: "Candid denotes being completely open, honest, and frank in speech." },
+                        { q: "Find the synonym for 'LUCID'.", o: ["Clear", "Confusing", "Dark", "Gloom"], c: 0, e: "Lucid means easy to understand, clear, or transparent expression vectors." },
+                        { q: "Find the synonym for 'METICULOUS'.", o: ["Careless", "Detailed", "Scrupulous", "Messy"], c: 2, e: "Meticulous implies showing great attention to detail; highly precise and scrupulous." },
+                        { q: "Find the synonym for 'EPHEMERAL'.", o: ["Eternal", "Short-lived", "Large", "Weak"], c: 1, e: "Ephemeral describes something that lasts for a very short duration of time." },
+                        { q: "Find the synonym for 'OBSTINATE'.", o: ["Flexible", "Stubborn", "Docile", "Friendly"], c: 1, e: "Obstinate indicates refusing to change one's opinion or chosen stance; stubborn." },
+                        { q: "Find the synonym for 'PLACID'.", o: ["Stormy", "Calm", "Agitated", "Loud"], c: 1, e: "Placid means serene, peaceful, and calm in nature or appearance." },
+                        { q: "Find the synonym for 'REDUNDANT'.", o: ["Essential", "Superfluous", "Scarce", "Minimal"], c: 1, e: "Redundant implies being no longer needed or useful; superfluous surplus." },
+                        { q: "Find the synonym for 'BENEVOLENT'.", o: ["Malicious", "Kind", "Greedy", "Cruel"], c: 1, e: "Benevolent indicates well-meaning, generous, and kind attributes." },
+                        { q: "Find the synonym for 'VOCIFEROUS'.", o: ["Silent", "Loud", "Shy", "Brief"], c: 1, e: "Vociferous means expressing opinions in a loud, forceful, or clamorous manner." }
+                    ]},
+                    { name: "Antonyms", items: [
+                        { q: "What is the absolute antonym for 'ARTIFICIAL'?", o: ["Synthetic", "Natural", "Bogus", "Unreal"], c: 1, e: "Natural is the organic opposite of synthetic or artificial states." },
+                        { q: "Find the antonym for 'EXPAND'.", o: ["Contract", "Grow", "Stretch", "Amplify"], c: 0, e: "Contract means to shrink or decrease size bounds, opposite of expand." },
+                        { q: "Find the antonym for 'FREQUENT'.", o: ["Often", "Rare", "Constant", "Regular"], c: 1, e: "Rare represents low occurrences, forming the antonym for frequent." },
+                        { q: "Find the antonym for 'ARROGANT'.", o: ["Proud", "Humble", "Conceited", "Haughty"], c: 1, e: "Humble is the opposite of possessing an inflated, arrogant attitude framework." },
+                        { q: "Find the antonym for 'DESPAIR'.", o: ["Misery", "Hope", "Gloom", "Anguish"], c: 1, e: "Hope represents expectation of good, matching as the direct antonym to despair." },
+                        { q: "Find the antonym for 'OBSOLETE'.", o: ["Ancient", "Modern", "Outdated", "Old"], c: 1, e: "Modern represents current technology nodes, the inverse of obsolete." },
+                        { q: "Find the antonym for 'VAGUE'.", o: ["Unclear", "Definite", "Hazy", "Obscure"], c: 1, e: "Definite is clear and specific, acting as the absolute antonym to vague." },
+                        { q: "Find the antonym for 'TRANSIENT'.", o: ["Temporary", "Permanent", "Brief", "Fleeting"], c: 1, e: "Permanent indicates lasting indefinitely, opposing transient/temporary." },
+                        { q: "Find the antonym for 'HOSTILE'.", o: ["Aggressive", "Friendly", "Antagonistic", "Bitter"], c: 1, e: "Friendly shows warmth and cooperation, countering hostile behavior arrays." },
+                        { q: "Find the antonym for 'ACQUIT'.", o: ["Clear", "Convict", "Pardon", "Release"], c: 1, e: "Convict means declaring someone guilty, the logical opposite of acquit." }
+                    ]},
+                    { name: "Sentence Completion", items: [
+                        { q: "The corporate manager was ________ to accept the terms until proof was offered.", o: ["eager", "reluctant", "ready", "incapable"], c: 1, e: "The phrase 'until proof was offered' suggests caution, making 'reluctant' the best fit." },
+                        { q: "Despite facing massive obstacles, the team ________ to cross the baseline deadline safely.", o: ["managed", "failed", "yielded", "stopped"], c: 0, e: "'Despite' indicates a contrast; managing to succeed fits the contextual profile." },
+                        { q: "His argument was so ________ that no one raised any voice of dissent during the meeting.", o: ["weak", "cogent", "flawed", "long"], c: 1, e: "Cogent means clear, logical, and convincing, which explains why no one opposed it." },
+                        { q: "The continuous rains caused severe ________ in the low-lying sectors of the city.", o: ["drought", "inundation", "erosion", "aridness"], c: 1, e: "Continuous heavy rain leads to flooding, which is scientifically termed inundation." },
+                        { q: "She is highly ________ in multiple languages, making her an asset to the global embassy.", o: ["proficient", "deficient", "ignorant", "hesitant"], c: 0, e: "Proficient means competent or skilled, explaining why she is an asset." },
+                        { q: "The research data was so ________ that it was impossible to draw a single clear conclusion.", o: ["precise", "ambiguous", "lucid", "structured"], c: 1, e: "Ambiguous data lacks clarity, matching the inability to reach a solid conclusion." },
+                        { q: "Technology has advanced so rapidly that last year's models are already ________.", o: ["trendy", "obsolete", "expensive", "reliable"], c: 1, e: "Rapid progression makes older iterations outdated or obsolete quickly." },
+                        { q: "The local government urged citizens to be ________ with water usage during summer.", o: ["extravagant", "frugal", "careless", "profuse"], c: 1, e: "Frugal means sparing or economical, which aligns with conservation during summer shortages." },
+                        { q: "A judge must always remain ________ when hearing arguments from opposing sides.", o: ["biased", "impartial", "indifferent", "partial"], c: 1, e: "Impartiality (fairness/neutrality) is a mandatory core attribute for judicial roles." },
+                        { q: "The sound of the waterfall had a deeply ________ effect on the exhausted hikers.", o: ["aggravating", "soothing", "tiring", "jarring"], c: 1, e: "A waterfall sound provides a relaxing, calming, or soothing effect to tired travelers." }
+                    ]}
+                ]
             },
-            "verbal-01": {
-                topic: "Contextual Idioms & Grammar Correction",
-                id: "V-201",
-                question: "Identify the correct alternative that structures the sentence framework optimally under standard corporate standards: 'The technical panel ________________ when the system kernel panicked during validation.'",
-                options: ["A) were caught on the hop", "B) was caught on the hop", "C) caught on hopping", "D) had been hopping around"],
-                correctIndex: 1, // B is correct
-                explanation: "'Caught on the hop' is a valid idiomatic expression meaning to be caught completely unprepared. Since 'technical panel' functions as a singular collective noun acting in unison here, it takes the singular past passive verb 'was caught'."
+            "t4": {
+                name: "Data Interpretation",
+                subs: [
+                    { name: "Pie Charts", items: [
+                        { q: "In a pie chart representing expenditure, food occupies 90 degrees. What percent of total budget is spent on food?", o: ["20%", "25%", "30%", "15%"], c: 1, e: "Percentage = (Degree / 360) * 100 = (90 / 360) * 100 = 25%." },
+                        { q: "If the total revenue of a firm is Rs. 5,00,000, and marketing slice holds a sector angle of 72 degrees, find marketing spend.", o: ["Rs. 1,00,000", "Rs. 50,000", "Rs. 72,000", "Rs. 1,20,000"], c: 0, e: "Spend = (72 / 360) * 5,00,000 = (1/5) * 5,00,000 = 1,00,000." },
+                        { q: "A student spends 144 degrees on sleeping and studying combined. What fractional share of his day does this cover?", o: ["1/3", "2/5", "1/2", "3/5"], c: 1, e: "Fraction = 144 / 360 = 12/30 = 2/5." },
+                        { q: "HR sector takes 15% share in a pie graph. Calculate its corresponding central angle dimension value.", o: ["54 degrees", "45 degrees", "60 degrees", "30 degrees"], c: 0, e: "Angle = 15% of 360 = 0.15 * 360 = 54 degrees." },
+                        { q: "The ratio of angles of three sectors in a pie graph is 1:2:3. Find the central angle value of the largest sector.", o: ["120 degrees", "180 degrees", "90 degrees", "150 degrees"], c: 1, e: "Sum of ratios = 6. Largest component angle = (3 / 6) * 360 = 180 degrees." },
+                        { q: "If a pie chart is divided into 8 equal sector nodes, what is the uniform angle of each node?", o: ["40", "45", "50", "60"], c: 1, e: "Angle = 360 / 8 = 45 degrees." },
+                        { q: "Savings angle is 36 degrees in a chart. If total income is Rs. 40,000, how much is saved?", o: ["Rs. 4,000", "Rs. 3,600", "Rs. 8,000", "Rs. 2,000"], c: 0, e: "Share = (36 / 360) * 40,000 = 1/10 * 40,000 = Rs. 4,000." },
+                        { q: "Transport slice shows 10%, Rent slice shows 30%. What is the ratio of their respective sector angles?", o: ["1:3", "3:1", "2:3", "1:4"], c: 0, e: "Angle ratio matches percentage share distributions directly: 10:30 = 1:3." },
+                        { q: "If the total population under study is 12,000 and the senior citizen sector angle maps out as 18 degrees, find senior count.", o: ["600", "900", "400", "300"], c: 2, e: "Count = (18 / 360) * 12,000 = 1/20 * 12,000 = 600." },
+                        { q: "If food spend increases by 20% from a baseline holding 60 degrees out of a Rs.60,000 pool, find the updated angle assuming budget size stays fixed.", o: ["72 degrees", "65 degrees", "80 degrees", "60 degrees"], c: 0, e: "Original spend component grows by 20%. The corresponding angle scales from 60 to 60 * 1.20 = 72 degrees." }
+                    ]},
+                    { name: "Bar Graphs", items: [
+                        { q: "In a bar chart comparing sales, Company A goes up to 50 units and B to 75. How much percent more did B sell than A?", o: ["25%", "50%", "75%", "33.33%"], c: 1, e: "Percentage Increase = [(75 - 50) / 50] * 100 = (25 / 50) * 100 = 50%." },
+                        { q: "Year 2021 sales = 120 tons, Year 2022 sales = 150 tons. Find the growth scale percentage.", o: ["20%", "25%", "30%", "15%"], c: 1, e: "Growth = [(150 - 120) / 120] * 100 = 30/120 * 100 = 25%." },
+                        { q: "The average height of bars for three production facilities is 40 units. If two match 35 and 45, what value does the third hold?", o: ["40", "50", "30", "45"], c: 0, e: "Total sum = 40 * 3 = 120. Third facility = 120 - 35 - 45 = 40." },
+                        { q: "If the ratio of export heights to import heights in a baseline year is 5:4, and imports are worth 80 crores, calculate export valuations.", o: ["100 crores", "90 crores", "120 crores", "75 crores"], c: 0, e: "5/4 = Exports / 80 => Exports = 5 * 20 = 100 crores." },
+                        { q: "A bar showing defective parts drops from 80 to 60 units. Find the percentage reduction achieved.", o: ["20%", "25%", "15%", "30%"], c: 1, e: "Reduction = (20 / 80) * 100 = 25%." },
+                        { q: "In a compound bar graph, total sales of product X across 3 stores is 300. Store 1 = 90, Store 2 = 110. Find Store 3.", o: ["100", "120", "80", "90"], c: 0, e: "Store 3 value = 300 - (90 + 110) = 300 - 200 = 100." },
+                        { q: "If 1 cm height on a bar chart equals Rs. 5,000 revenue, what revenue does a 7.5 cm tall bar indicate?", o: ["Rs. 37,500", "Rs. 35,000", "Rs. 40,000", "Rs. 30,000"], c: 0, e: "Value = 7.5 * 5000 = Rs. 37,500." },
+                        { q: "The bar tracking wheat yield is double the height of rice yield. If total production is 90k tons, find rice tonnage.", o: ["30k tons", "45k tons", "60k tons", "15k tons"], c: 0, e: "W = 2R. W + R = 90k => 3R = 90k => R = 30k tons." },
+                        { q: "Production bars for Jan, Feb, Mar are 50, 60, 70 respectively. What is the rolling monthly average index?", o: ["60", "55", "65", "50"], c: 0, e: "Average = (50 + 60 + 70) / 3 = 180 / 3 = 60." },
+                        { q: "If tax rate bar increases from 10% representation to 12.5% height level, calculate relative percentage hike.", o: ["25%", "2.5%", "20%", "15%"], c: 0, e: "Hike relative to base = (2.5 / 10) * 100 = 25%." }
+                    ]},
+                    { name: "Line Charts", items: [
+                        { q: "A data line track shows stock price rising from Rs.200 to Rs.250. Calculate the exact percentage appreciation value.", o: ["20%", "25%", "50%", "30%"], c: 1, e: "Appreciation = (50 / 200) * 100 = 25%." },
+                        { q: "The slope of a line graph segments between Hour 2 and Hour 4 is flat (zero). What was the velocity parameter change here?", o: ["Constant/No Change", "Maximum acceleration", "Deceleration drop", "Infinite shift"], c: 0, e: "A flat horizontal line indicates the tracked value remained constant with zero change." },
+                        { q: "Temperature tracking graph shows a drop from 40°C to 32°C across a evening node. Find percentage cooling scale index.", o: ["20%", "8%", "25%", "15%"], c: 0, e: "Drop = (8 / 40) * 100 = 20%." },
+                        { q: "If data coordinates at point X is (3, 15) and point Y is (5, 25), what is the average rate of change?", o: ["5 units/step", "10 units/step", "2 units/step", "4 units/step"], c: 0, e: "Rate of change = (y2 - y1) / (x2 - x1) = (25 - 15) / (5 - 3) = 10 / 2 = 5." },
+                        { q: "A line plot tracks user counts. Q1=10k, Q2=15k, Q3=30k. What is the total growth across the two quarters?", o: ["200%", "150%", "100%", "300%"], c: 0, e: "Growth from Q1 to Q3 = [(30k - 10k) / 10k] * 100 = (20k / 10k) * 100 = 200%." },
+                        { q: "If profits trace a downward linear trend from 50 Lakhs down to 20 Lakhs, find the percentage margin compression.", o: ["60%", "30%", "40%", "50%"], c: 0, e: "Compression = [(50 - 20) / 50] * 100 = 30/50 * 100 = 60%." },
+                        { q: "A tracking line peaks at index value 180 and hits a floor baseline at 120. Find the mid-range value.", o: ["150", "140", "160", "130"], c: 0, e: "Mid-range midpoint = (180 + 120) / 2 = 150." },
+                        { q: "Between Year 1 to Year 2, population grid line climbs up by 12%. If Year 1 held 50,000, find Year 2 population.", o: ["56,000", "52,000", "60,000", "55,000"], c: 0, e: "Year 2 = 50,000 * 1.12 = 56,000." },
+                        { q: "A factory output line plot shows 100 units daily. A machine failure causes it to drop by 45%. What is the new coordinate value?", o: ["55 units", "45 units", "65 units", "50 units"], c: 0, e: "New production value = 100 - (0.45 * 100) = 55 units." },
+                        { q: "If the line graph tracking errors per line of code displays coordinates drops from 80 down to 8, calculate reduction efficiency.", o: ["90%", "80%", "72%", "95%"], c: 0, e: "Reduction efficiency = [(80 - 8) / 80] * 100 = 72/80 * 100 = 90%." }
+                    ]},
+                    { name: "Tabular Matrix", items: [
+                        { q: "In a table row, total employees = 400. If the cell tracking female distribution shows 45%, find male headcount.", o: ["220", "180", "200", "240"], c: 0, e: "Male percentage = 55%. Headcount = 0.55 * 400 = 220." },
+                        { q: "A column displays test scores: 70, 80, 85, 90, 100. Find the average cell score value.", o: ["85", "80", "90", "75"], c: 0, e: "Sum = 425. Count = 5. Average = 425 / 5 = 85." },
+                        { q: "Matrix cell (Row 2, Col 3) has value 450. If this cell grows by 10%, calculate the updated cell index value.", o: ["495", "460", "455", "500"], c: 0, e: "Updated value = 450 * 1.10 = 495." },
+                        { q: "If Row 1 total aggregate is 150 and Row 2 total aggregate is 250, what is the ratio profile of row weights?", o: ["3:5", "5:3", "1:2", "3:4"], c: 0, e: "Ratio = 150 : 250 = 15 : 25 = 3:5." },
+                        { q: "A budget table lists: Rent=12k, Salary=30k. Rent forms what percentage share of the salary column cell?", o: ["40%", "30%", "25%", "50%"], c: 0, e: "Percentage share = (12k / 30k) * 100 = 40%." },
+                        { q: "Table tracks item costs. If baseline cost cell is Rs. 80 and tax cell adds 15%, find total cost entry.", o: ["Rs. 92", "Rs. 88", "Rs. 95", "Rs. 90"], c: 0, e: "Total cost = 80 + (0.15 * 80) = 80 + 12 = Rs. 92." },
+                        { q: "Sum of a data grid column across 4 quarters is 2000. If Q1=400, Q2=500, Q3=600, extract Q4 value.", o: ["500", "600", "400", "700"], c: 0, e: "Q4 value = 2000 - (400 + 500 + 600) = 2000 - 1500 = 500." },
+                        { q: "A tabular grid lists city densities. City A has 5000 people on 20 sq.km. Extract density metric (people/sq.km).", o: ["250", "500", "100", "200"], c: 0, e: "Density = Total population / Area = 5000 / 20 = 250." },
+                        { q: "If an inventory table shows opening stock cell = 1200 and closing stock cell = 900, find stock reduction rate.", o: ["25%", "30%", "20%", "15%"], c: 0, e: "Reduction rate = [(1200 - 900) / 1200] * 100 = 300 / 1200 * 100 = 25%." },
+                        { q: "A sales table data matrix records cost price row as Rs. 200 and markup profit row cell as 35%. Extract selling price cell value.", o: ["Rs. 270", "Rs. 235", "Rs. 250", "Rs. 265"], c: 0, e: "Selling Price = 200 * 1.35 = Rs. 270." }
+                    ]},
+                    { name: "Radar Data", items: [
+                        { q: "On a radar chart plotting system attributes, accuracy scores an 8 out of 10 axis point. What percentage efficacy does this hit?", o: ["80%", "70%", "90%", "60%"], c: 0, e: "Efficacy ratio = 8 / 10 = 80%." },
+                        { q: "A radar data plot connects points at radius lengths 3, 4, 5, 6 across 4 axes nodes. Find perimeter-bound average node distance.", o: ["4.5 units", "5 units", "4 units", "5.5 units"], c: 0, e: "Average node distance coordinate = (3 + 4 + 5 + 6) / 4 = 18 / 4 = 4.5." },
+                        { q: "If performance axis coordinate steps up from scale step 5 out to step 7, calculate relative gain metric.", o: ["40%", "20%", "30%", "50%"], c: 0, e: "Relative gain performance step scale metric = [(7 - 5) / 5] * 100 = 2/5 * 100 = 40%." },
+                        { q: "Radar chart tracks feature matrices. Group A spans area 40, Group B covers area 60. Find area overlap metric ratio.", o: ["2:3", "3:2", "1:2", "3:4"], c: 0, e: "Ratio = 40 : 60 = 2:3." },
+                        { q: "If a developer metrics radar plots speed vector at 90% but security vector at 40%, what is the core disparity spread gap?", o: ["50%", "40%", "60%", "30%"], c: 0, e: "Disparity spread gap = 90% - 40% = 50%." },
+                        { q: "A 5-axis radar chart maps total capacity index score. Max score per axis is 100. Candidate scores a total aggregate sum of 350. Find overall capacity average.", o: ["70", "65", "75", "80"], c: 0, e: "Overall average metric = 350 / 5 axes = 70." },
+                        { q: "A radar metric node contracts inwards towards origin center by 15% from a radius mark of 80. Identify the new coordinate value.", o: ["68", "70", "65", "72"], c: 0, e: "Contracted node coordinate position = 80 * (1 - 0.15) = 80 * 0.85 = 68." },
+                        { q: "If two opposing product lines overlap perfectly at every axis point on a radar web graph, their structural correlation profile is:", o: ["1.0 (Perfect Correlation)", "0.0 (No Correlation)", "-1.0", "0.5"], c: 0, e: "Perfect spatial congruence across multi-variate metrics maps out mathematically as an exact unit correlation profile." },
+                        { q: "Scalability axis score is 60. Reliability axis score is 25% higher. Extract the numerical score for the reliability axis component node.", o: ["75", "70", "80", "65"], c: 0, e: "Score = 60 * 1.25 = 75." },
+                        { q: "On a radar graph wheel, a vertex angle equals 360 divided by the number of tracked parameter nodes. If vertex angle is 60 degrees, how many parameters are mapped?", o: ["6 parameters", "5 parameters", "8 parameters", "4 parameters"], c: 0, e: "Number of parameter axes nodes = 360 / 60 = 6 parameters." }
+                    ]}
+                ]
             },
-            "di-01": {
-                topic: "Data Arrays & Telemetry Interpretations",
-                id: "D-901",
-                question: "If a tech sector allocates corporate budgets across R&D (35%), Infrastructure (25%), Placement Pools (20%), and Support Desks (20%), what is the exact central degree angle required to plot the R&D metric inside a circular pie matrix chart?",
-                options: ["A) 90 degrees", "B) 120 degrees", "C) 126 degrees", "D) 144 degrees"],
-                correctIndex: 2, // C is correct
-                explanation: "A complete circle represents 100% data distribution which equates to exactly 360 degrees. Therefore, 35% of a circle is calculated as: (35 / 100) &times; 360 = 0.35 &times; 360 = 126 degrees."
+            "t5": {
+                name: "Advanced Mathematics",
+                subs: [
+                    { name: "Probability Vectors", items: [
+                        { q: "A card is drawn from a well-shuffled pack of 52 cards. What is the probability of getting a queen of club or a king of heart?", o: ["1/26", "2/13", "1/13", "1/52"], c: 0, e: "Queen of club is 1 card, King of heart is 1 card. Total favorable = 2. Probability = 2 / 52 = 1 / 26." },
+                        { q: "Two dice are thrown simultaneously. What is the probability of getting two numbers whose product is even?", o: ["3/4", "1/4", "1/2", "5/12"], c: 0, e: "Product is odd only when both dice show odd numbers (3 * 3 = 9 outcomes). Total outcomes = 36. Product is even = 36 - 9 = 27 outcomes. Probability = 27/36 = 3/4." },
+                        { q: "In a class, there are 15 boys and 10 girls. Three students are selected at random. What is the probability that 1 girl and 2 boys are selected?", o: ["21/46", "25/117", "1/50", "3/25"], c: 0, e: "Favorable = (10C1 * 15C2) = 10 * 105 = 1050. Total = 25C3 = 2300. P = 1050 / 2300 = 21 / 46." },
+                        { q: "From a pack of 52 cards, two cards are drawn together at random. What is the probability that both the cards are kings?", o: ["1/221", "2/221", "1/13", "4/663"], c: 0, e: "Favorable = 4C2 = 6. Total = 52C2 = 1326. Probability = 6 / 1326 = 1 / 221." },
+                        { q: "A bag contains 6 black and 8 white balls. One ball is drawn at random. What is the probability that the ball drawn is white?", o: ["4/7", "3/7", "1/2", "1/14"], c: 0, e: "Total balls = 14. White balls = 8. Probability = 8 / 14 = 4 / 7." },
+                        { q: "Three coins are tossed. What is the probability of getting at most two heads?", o: ["7/8", "1/8", "3/8", "1/2"], c: 0, e: "Total outcomes = 2^3 = 8. The only outcome with more than 2 heads is HHH (1 outcome). At most 2 heads = 8 - 1 = 7 outcomes. P = 7/8." },
+                        { q: "If the probability of an event happening is 0.35, what is the probability of the event NOT happening?", o: ["0.65", "0.35", "1.35", "0.00"], c: 0, e: "Probability of complement event = 1 - P(E) = 1 - 0.35 = 0.65." },
+                        { q: "A problem is given to three students whose chances of solving it are 1/2, 1/3 and 1/4 respectively. What is the probability that the problem is solved?", o: ["3/4", "1/4", "1/24", "23/24"], c: 0, e: "P(not solved) = (1 - 1/2) * (1 - 1/3) * (1 - 1/4) = 1/2 * 2/3 * 3/4 = 1/4. P(solved) = 1 - 1/4 = 3/4." },
+                        { q: "A box contains 5 green, 4 yellow and 3 white marbles. Three marbles are drawn at random. Find the probability that they are not of the same color.", o: ["41/44", "3/44", "1/22", "37/44"], c: 0, e: "Total marbles = 12. Total ways = 12C3 = 220. Ways of same color = 5C3 + 4C3 + 3C3 = 10 + 4 + 1 = 15. P(same color) = 15/220 = 3/44. P(not same color) = 1 - 3/44 = 41/44." },
+                        { q: "What is the probability of selecting a leap year containing 53 Sundays?", o: ["2/7", "1/7", "3/7", "5/7"], c: 0, e: "Leap year has 366 days = 52 weeks and 2 extra days. These 2 days can be (Sat,Sun) or (Sun,Mon) out of 7 pairings. Probability = 2/7." }
+                    ]},
+                    { name: "Linear Algebra", items: [
+                        { q: "What is the determinant of a 2x2 Identity matrix?", o: ["1", "0", "2", "-1"], c: 0, e: "The determinant of any Identity matrix is exactly 1." },
+                        { q: "If a matrix A has eigenvalues 3 and 5, what is the determinant of matrix A?", o: ["15", "8", "2", "3/5"], c: 0, e: "The determinant of a square matrix is equal to the product of its eigenvalues: 3 * 5 = 15." },
+                        { q: "Find the trace of a matrix whose diagonal elements are 2, 5, and 9.", o: ["16", "90", "7", "11"], c: 0, e: "The trace of a square matrix is defined as the sum of its main diagonal elements: 2 + 5 + 9 = 16." },
+                        { q: "What is the rank of a zero matrix of size 3x3?", o: ["0", "1", "3", "Undefined"], c: 0, e: "The rank of a zero matrix containing only null elements is always 0." },
+                        { q: "If matrix A is of size 3x2 and matrix B is of size 2x4, what is the size of the product matrix AB?", o: ["3x4", "2x2", "3x2", "Product cannot be formed"], c: 0, e: "The inner dimensions match (2), so the outer dimensions define the resultant size: 3x4." },
+                        { q: "An orthogonal matrix Q satisfies which of the following vector conditions?", o: ["Q^T * Q = I", "Q = Q^T", "det(Q) = 0", "Q = 0"], c: 0, e: "By standard definition, an orthogonal matrix transposed multiplied by itself yields the Identity matrix." },
+                        { q: "What is the inverse of a diagonal matrix with entries 2 and 4?", o: ["diag(1/2, 1/4)", "diag(2, 4)", "diag(-2, -4)", "diag(4, 2)"], c: 0, e: "The inverse of a diagonal matrix is obtained simply by taking the reciprocal of its diagonal entries." },
+                        { q: "If the determinant of a matrix is zero, the matrix is said to be:", o: ["Singular", "Non-singular", "Symmetric", "Invertible"], c: 0, e: "Matrices with a zero determinant value are explicitly categorized as Singular matrices." },
+                        { q: "For any square matrix A, the matrix A + A^T is always guaranteed to be:", o: ["Symmetric", "Skew-symmetric", "Diagonal", "Identity"], c: 0, e: "(A + A^T)^T = A^T + (A^T)^T = A^T + A = A + A^T. Hence it is symmetric." },
+                        { q: "The vector space spanned by the empty set has a dimension count value of:", o: ["0", "1", "Infinite", "Null"], c: 0, e: "The dimension of the trivial vector space spanned by an empty framework is defined as 0." }
+                    ]},
+                    { name: "Calculus Threads", items: [
+                        { q: "What is the first derivative of f(x) = x^3 + 5x - 2 with respect to x?", o: ["3x^2 + 5", "3x^2", "x^2 + 5", "3x^2 + 5x"], c: 0, e: "Applying power rule d/dx(x^n) = n*x^(n-1). d/dx(x^3) = 3x^2, d/dx(5x) = 5, constant becomes 0." },
+                        { q: "Evaluate the definite integral of 2x from x=1 to x=3.", o: ["8", "9", "6", "4"], c: 0, e: "Integral of 2x is x^2. Evaluating from 1 to 3 gives (3^2) - (1^2) = 9 - 1 = 8." },
+                        { q: "What is the limit of (sin x) / x as x approaches 0?", o: ["1", "0", "Infinite", "Does not exist"], c: 0, e: "By core calculus trigonometric limit theorem paradigm, lim (x->0) (sin x)/x is universally 1." },
+                        { q: "Find the derivative of f(x) = e^(2x).", o: ["2e^(2x)", "e^(2x)", "2x * e^(2x-1)", "0.5e^(2x)"], c: 0, e: "Applying chain rule derivation: d/dx(e^u) = e^u * du/dx. Thus e^(2x) * 2 = 2e^(2x)." },
+                        { q: "What is the derivative of ln(x) with respect to x?", o: ["1/x", "e^x", "1", "x"], c: 0, e: "The standard fundamental derivative function of the natural logarithm ln(x) is 1/x." },
+                        { q: "The point where the first derivative of a continuous function changes sign is called a:", o: ["Critical Point / Extrema", "Inflection Point", "Asymptote", "Origin"], c: 0, e: "Points where the rate of change flips sign are critical local maxima or minima extremum coordinates." },
+                        { q: "Evaluate the integral of (1/x) dx.", o: ["ln|x| + C", "x + C", "-1/x^2 + C", "1 + C"], c: 0, e: "The anti-derivative of the function 1/x yields the natural logarithm function ln|x| + C." },
+                        { q: "What is the derivative of a constant value 'k'?", o: ["0", "k", "1", "kx"], c: 0, e: "A constant has zero rate of change, so its mathematical derivative is always 0." },
+                        { q: "Find the second derivative of f(x) = x^4.", o: ["12x^2", "4x^3", "12x", "24x^2"], c: 0, e: "First derivative = 4x^3. Second derivative = d/dx(4x^3) = 12x^2." },
+                        { q: "According to Rolle's Theorem, if f(a) = f(b) for a differentiable function on [a,b], then there exists at least one 'c' where:", o: ["f'(c) = 0", "f(c) = 0", "f'(c) = 1", "f''(c) = 0"], c: 0, e: "Rolle's theorem states there must be a point where the tangent slope levels out to exactly 0." }
+                    ]},
+                    { name: "Set Theory", items: [
+                        { q: "If Set A = {1, 2, 3} and Set B = {3, 4, 5}, find the intersection set A ∩ B.", o: ["{3}", "{1, 2, 3, 4, 5}", "{1, 2}", "{4, 5}"], c: 0, e: "Intersection contains only elements common to both sets, which is {3}." },
+                        { q: "What is the power set cardinality of a set containing exactly 4 elements?", o: ["16", "8", "4", "32"], c: 0, e: "Power set size formula is given by 2^n. 2^4 = 16." },
+                        { q: "If A and B are disjoint sets, what can be inferred about their intersection A ∩ B?", o: ["It is an empty set (Ø)", "It equals Set A", "It equals Set B", "It is infinite"], c: 0, e: "Disjoint sets by mathematical definition share absolutely zero common elements." },
+                        { q: "Find the union set A U B where A = {a, b} and B = {b, c}.", o: ["{a, b, c}", "{b}", "{a, c}", "{a, b, b, c}"], c: 0, e: "Union operation aggregates distinct elements from both groups without listing duplicates." },
+                        { q: "The complement of a Universal set U is always a:", o: ["Null / Empty set", "Universal set", "Subset", "Infinite set"], c: 0, e: "The inverse inversion of everything within universal scope leaves nothing, which is the null set." },
+                        { q: "If |A| = 10, |B| = 15, and |A ∩ B| = 4, calculate the union size cardinality |A U B|.", o: ["21", "25", "19", "29"], c: 0, e: "Inclusion-Exclusion Principle: |A U B| = |A| + |B| - |A ∩ B| = 10 + 15 - 4 = 21." },
+                        { q: "What does the expression A - B represent in set logic configuration layouts?", o: ["Elements in A that are not in B", "Elements in B that are not in A", "Common elements", "All unique elements"], c: 0, e: "Set difference removes all matching elements of B out from the original Set A domain." },
+                        { q: "A set containing an infinite count of elements is termed an:", o: ["Infinite Set", "Finite Set", "Null Set", "Universal Set"], c: 0, e: "Sets with unbounded cardinality limits are defined as Infinite sets." },
+                        { q: "Which property is illustrated by the equation A ∩ B = B ∩ A?", o: ["Commutative Property", "Associative Property", "Distributive Property", "Idempotent Property"], c: 0, e: "The order of operands does not alter the intersection result under the Commutative law." },
+                        { q: "The Cartesian product size of Set X (3 items) and Set Y (4 items) yields how many ordered pairs?", o: ["12 pairs", "7 pairs", "64 pairs", "81 pairs"], c: 0, e: "Product size cardinality equals direct multiplication of component lengths: 3 * 4 = 12." }
+                    ]},
+                    { name: "Geometry Matrices", items: [
+                        { q: "What is the sum of interior angles of a standard flat hexagon shape?", o: ["720 degrees", "540 degrees", "360 degrees", "900 degrees"], c: 0, e: "Formula: (n - 2) * 180 = (6 - 2) * 180 = 4 * 180 = 720 degrees." },
+                        { q: "Find the area of a right-angled triangle holding a base of 6 cm and height of 8 cm.", o: ["24 sq.cm", "48 sq.cm", "14 sq.cm", "10 sq.cm"], c: 0, e: "Area formula = 0.5 * Base * Height = 0.5 * 6 * 8 = 24 square centimeters." },
+                        { q: "What is the volume of a clean cube whose edge line segment measures 3 units?", o: ["27 cubic units", "9 cubic units", "54 cubic units", "36 cubic units"], c: 0, e: "Volume of a regular cube structural block equals side length cubed: 3^3 = 27." },
+                        { q: "Find the circumference scale of a circle holding a radius vector length of 7 cm (Take pi=22/7).", o: ["44 cm", "154 cm", "22 cm", "88 cm"], c: 0, e: "Circumference boundary equals 2 * pi * r = 2 * (22/7) * 7 = 44 centimeters." },
+                        { q: "The longest chord passing straight through the origin core center of a circle is its:", o: ["Diameter", "Radius", "Tangent", "Secant"], c: 0, e: "By geometric definition, the diameter is the longest possible chord spanning a circle." },
+                        { q: "What is the perimeter of a rectangle holding length 10m and width 5m?", o: ["30m", "50m", "15m", "25m"], c: 0, e: "Perimeter = 2 * (Length + Width) = 2 * (10 + 5) = 2 * 15 = 30 meters." },
+                        { q: "Two lines meeting at a perfect perpendicular node vertex form what angle?", o: ["90 degrees", "180 degrees", "45 degrees", "0 degrees"], c: 0, e: "Perpendicular lines intersect at a right angle, which measures exactly 90 degrees." },
+                        { q: "How many degrees are there in a complete rotation around a central point coordinate?", o: ["360 degrees", "180 degrees", "90 degrees", "540 degrees"], c: 0, e: "A full circular traversal maps out exactly 360 angular degrees." },
+                        { q: "The hypotenuse of a right triangle with legs 3m and 4m measures out as:", o: ["5m", "7m", "6m", "sqrt(7)m"], c: 0, e: "Applying Pythagoras Theorem equation: sqrt(3^2 + 4^2) = sqrt(9 + 16) = sqrt(25) = 5 meters." },
+                        { q: "An equilateral triangle framework contains interior angles measuring universally at:", o: ["60 degrees", "90 degrees", "45 degrees", "180 degrees"], c: 0, e: "All three angles are equal and must sum up to 180 degrees, so 180 / 3 = 60 degrees each." }
+                    ]}
+                ]
+            },
+            "t6": {
+                name: "Computer Science Logic",
+                subs: [
+                    { name: "Compiler Design", items: [
+                        { q: "Which phase of a compiler performs syntactic structure validation checks?", o: ["Syntax Analyzer / Parser", "Lexical Analyzer", "Code Optimizer", "Semantic Analyzer"], c: 0, e: "The Parser checks token sequences against contextual grammar rules to validate syntax." },
+                        { q: "Lexical analysis outputs which of the following data streams?", o: ["Tokens stream", "Parse Tree", "Assembly Code", "Literal Strings"], c: 0, e: "The Lexical Analyzer reads raw characters code lines and outputs categorized token structures." },
+                        { q: "A Grammar that can generate more than one unique parse tree for a single string is:", o: ["Ambiguous", "Unambiguous", "Regular", "Context-free"], c: 0, e: "An ambiguous grammar framework yields multiple derivation structures for identical string sets." },
+                        { q: "YACC stands for which of the following system tool descriptors?", o: ["Yet Another Compiler-Compiler", "Yet Another Code Checker", "Yielding Automata Code Compiler", "None"], c: 0, e: "YACC is a famous Unix tool standing for Yet Another Compiler-Compiler." },
+                        { q: "Which data structure is typically used to manage nested scope tables in compilers?", o: ["Symbol Table", "Queue", "Linked List", "Binary Heap"], c: 0, e: "Compilers use symbol tables (often structured via stacks/trees) to store scope parameters." },
+                        { q: "Intermediate code generation separates which two components of a compiler?", o: ["Front-end and Back-end", "Lexer and Parser", "Optimizer and Linker", "None"], c: 0, e: "Intermediate representation decouples target-independent analysis from machine-dependent synthesis code." },
+                        { q: "DAG stands for which of the following optimizer graph abstractions?", o: ["Directed Acyclic Graph", "Directed Absolute Graph", "Data Allocation Grid", "Digital Automata Graph"], c: 0, e: "DAG represents a Directed Acyclic Graph used to optimize basic block codes." },
+                        { q: "Left-factoring is a grammar transformation technique used to eliminate:", o: ["Non-deterministic choices", "Left recursion", "Ambiguity roots", "Dead loops"], c: 0, e: "Left-factoring refactors shared prefixes so top-down parsers make clear deterministic path choices." },
+                        { q: "A parser that builds trees starting from leaves up towards the root is a:", o: ["Bottom-up parser", "Top-down parser", "Recursive descent parser", "LL(1) parser"], c: 0, e: "Bottom-up parsing starts at leaf token nodes and applies reductions up towards the start symbol." },
+                        { q: "Code optimization phases strive to achieve what primary objective?", o: ["Reduce execution runtime and memory size", "Add new logic features", "Fix runtime syntax errors", "Increase compilation logs"], c: 0, e: "Optimization concentrates strictly on enhancing target code speed efficiency and compacting memory consumption footprints." }
+                    ]},
+                    { name: "Automata Theory", items: [
+                        { q: "Which machine model accepts Context-Free Grammars?", o: ["Pushdown Automata (PDA)", "Finite Automata (DFA)", "Turing Machine", "Linear Bounded Automata"], c: 0, e: "PDA models utilize a memory stack structure allowing them to parse context-free language parameters." },
+                        { q: "Finite Automata can manage language types holding what memory bounds constraint?", o: ["Fixed/Finite memory states", "Infinite stack structures", "Unbounded tape blocks", "No memory storage at all"], c: 0, e: "Finite state automations lack auxiliary storage and rely entirely on fixed internal states." },
+                        { q: "The regular expression configuration string (a|b)* generates what language set?", o: ["All possible strings of a and b", "Only alternate a and b", "Strings starting with a only", "Null strings only"], c: 0, e: "The Kleene star closure enables infinite selections or combinations of 'a' and 'b' including null." },
+                        { q: "Which machine holds the ultimate computational power in theoretical computer science?", o: ["Turing Machine", "DFA", "NFA", "Pushdown Automata"], c: 0, e: "Turing machines can simulate any computable algorithmic logic track given unbounded time/tape." },
+                        { q: "The transition function mapping for a Deterministic Finite Automata (DFA) is:", o: ["Q x Σ -> Q", "Q x Σ -> 2^Q", "Q x P -> Σ", "None"], c: 0, e: "DFAs map a single state and alphabet symbol to exactly one deterministic next state." },
+                        { q: "How many states can a minimized DFA have compared to its un-minimized matching template?", o: ["Fewer or equal states", "Always more states", "Double the states", "Zero states"], c: 0, e: "Minimization routines prune redundant equivalent states, resulting in minimal state counts." },
+                        { q: "Languages recognized by regular expressions are handled by which level of the Chomsky hierarchy?", o: ["Type 3", "Type 2", "Type 1", "Type 0"], c: 0, e: "Regular expressions and finite automations reside at the base Type 3 level of Chomsky's classification." },
+                        { q: "The intersection of two regular language structures is guaranteed to be:", o: ["Always Regular", "Context-free only", "Context-sensitive", "Non-regular"], c: 0, e: "Regular languages are fully closed under intersection operations." },
+                        { q: "An NFA can be converted into an equivalent DFA using which theoretical protocol approach?", o: ["Subset Construction", "Pumping Lemma", "State Elimination", "Derivation Trees"], c: 0, e: "Subset construction maps power sets of NFA configurations into clean standalone DFA states." },
+                        { q: "Pumping Lemma theorems are primarily used as analytical vectors to prove:", o: ["A language is NOT regular", "A language is regular", "Automata scalability metrics", "Parsing runtime limits"], c: 0, e: "Pumping Lemma establishes a structural constraint that non-regular sets fail to satisfy." }
+                    ]},
+                    { name: "DBMS Architecture", items: [
+                        { q: "What does the 'A' stand for in ACID database compliance benchmarks?", o: ["Atomicity", "Availability", "Authentication", "Algorithm"], c: 0, e: "Atomicity enforces an all-or-nothing completion policy for database transaction operations." },
+                        { q: "Which SQL command is used to add columns into an active table schema model?", o: ["ALTER TABLE", "UPDATE", "INSERT", "CREATE DATA"], c: 0, e: "ALTER TABLE is a Data Definition Language (DDL) operation used to modify existing table structures." },
+                        { q: "A primary key constraint enforces what double attribute criteria rules on data entries?", o: ["Unique and Not Null", "Unique and Nullable", "Foreign and Indexed", "None"], c: 0, e: "Primary keys uniquely identify row items and strictly prohibit null empty markers." },
+                        { q: "Which relational algebra operation filters out records based on specified criteria row matches?", o: ["Selection (σ)", "Projection (π)", "Join (⨝)", "Union"], c: 0, e: "Selection acts as a horizontal filter picking row tuples that satisfy a criteria conditional." },
+                        { q: "The 3-schema data tier architecture focuses primarily on achieving what system objective?", o: ["Data Independence", "Data Redundancy multiplication", "Hardware locking", "Faster physical disk spin"], c: 0, e: "Separating internal, conceptual, and external views secures logical and physical data independence." },
+                        { q: "A foreign key attribute node serves what structural role across database environments?", o: ["Enforces Referential Integrity links", "Speeds up data updates", "Locks row access pools", "Acts as primary table index"], c: 0, e: "Foreign keys reference primary keys of other tables to preserve valid relational integrity links." },
+                        { q: "Which normal form concentrates on removing partial functional dependencies?", o: ["2NF", "1NF", "3NF", "BCNF"], c: 0, e: "Second Normal Form requires 1NF compliance and mandates all non-prime elements depend fully on primary keys." },
+                        { q: "What index structure is most widely used to accelerate range queries in relational database engines?", o: ["B+ Tree Index", "Hash Index", "Inverted Index", "Linear Array"], c: 0, e: "B+ trees hold data pointers inside leaves linked sequentially, maximizing range traversal efficiency." },
+                        { q: "A transaction deadlock state describes what specific system lock state condition?", o: ["Two or more processes blocked waiting for each other's locked resources", "Database power failure", "Query returning no data", "Index corruption error"], c: 0, e: "Deadlocks happen when circular wait loops form across transactions holding locked resource locks." },
+                        { q: "The SQL 'GROUP BY' clause is universally paired alongside which category of operations?", o: ["Aggregate Functions (SUM, AVG)", "DDL Schema changes", "Index dropping routines", "Transaction commit tasks"], c: 0, e: "GROUP BY partitions data lines into summary subsets evaluated via aggregate math calculations." }
+                    ]},
+                    { name: "Network Protocols", items: [
+                        { q: "Which layer of the OSI model manages end-to-end flow control and segment delivery tasks?", o: ["Transport Layer", "Network Layer", "Data Link Layer", "Application Layer"], c: 0, e: "The Transport Layer (Layer 4) handles reliable host-to-host transmission, segmentation, and error checking." },
+                        { q: "What protocol operates over port number 80 by default?", o: ["HTTP", "HTTPS", "FTP", "SSH"], c: 0, e: "Hypertext Transfer Protocol (HTTP) serves web data requests on port 80." },
+                        { q: "IP routing and packet path logical addressing choices take place at which OSI tier?", o: ["Network Layer", "Physical Layer", "Session Layer", "Data Link Layer"], c: 0, e: "The Network Layer handles packet routing, switching, and logical IP address assignment tasks." },
+                        { q: "What is the primary operational difference between TCP and UDP protocols?", o: ["TCP is connection-oriented, UDP is connectionless", "UDP guarantees data delivery", "TCP runs faster than UDP", "TCP is purely wireless only"], c: 0, e: "TCP establishes connection sessions to ensure delivery, whereas UDP blasts packets without tracking confirmations." },
+                        { q: "Which protocol automatically provisions IP coordinates dynamically to connecting client nodes?", o: ["DHCP", "DNS", "ARP", "ICMP"], c: 0, e: "Dynamic Host Configuration Protocol handles automatic IP allocation lease management routines." },
+                        { q: "DNS servers execute what specific directory tracking task?", o: ["Map domain names to IP addresses", "Encrypt data payloads", "Route email packets", "Check packet integrity structures"], c: 0, e: "Domain Name Systems act as web directories, converting human URLs into machine readable IP vectors." },
+                        { q: "What mechanism does TCP use to avoid congesting data pipes beyond safe limits?", o: ["Sliding Window / Congestion Window", "Parity Bit checks", "ARP broadcasts", "Ping sweeps"], c: 0, e: "TCP uses dynamic sliding window frames to scale data flow sizes relative to pipe capacity bottlenecks." },
+                        { q: "Which protocol updates network diagnostic errors and connectivity checks via ping tools?", o: ["ICMP", "SMTP", "POP3", "IMAP"], c: 0, e: "Internet Control Message Protocol is the baseline architecture handling network telemetry and ping diagnostics." },
+                        { q: "MAC addressing operates at which specific network topology plane layout layer?", o: ["Data Link Layer (MAC sublayer)", "Network Layer", "Physical Layer", "Transport Layer"], c: 0, e: "Media Access Control addresses uniquely identify hardware units at the Data Link Layer plane." },
+                        { q: "What is the structural length difference between IPv4 and IPv6 logical addresses?", o: ["IPv4 is 32 bits, IPv6 is 128 bits", "IPv4 is 64 bits, IPv6 is 128 bits", "IPv4 is 32 bits, IPv6 is 64 bits", "None"], c: 0, e: "IPv4 uses 32-bit addresses, whereas modern IPv6 provisions massive 128-bit address spaces." }
+                    ]},
+                    { name: "Data Structures", items: [
+                        { q: "What is the average runtime complexity for finding an item inside a balanced Binary Search Tree?", o: ["O(log n)", "O(n)", "O(1)", "O(n log n)"], c: 0, e: "Balanced trees halve searching space step-by-step, scaling logarithmically O(log n)." },
+                        { q: "A stack structure manages data items utilizing which processing arrangement flow?", o: ["LIFO (Last In First Out)", "FIFO (First In First Out)", "LILO", "Random Allocation"], c: 0, e: "Stacks stack items sequentially where the newest element is retrieved first (LIFO)." },
+                        { q: "Which structure utilizes front and rear pointers to secure sequential FIFO item management?", o: ["Queue", "Stack", "Graph Matrix", "Linked Node"], c: 0, e: "Queues ingest data elements at the rear and dispatch them from the front node (FIFO)." },
+                        { q: "A linked list node stores what two core parameters?", o: ["Data payload and next node address pointer", "Index position and length", "Hash key and bucket size", "Parent and child pointer values"], c: 0, e: "Linked nodes couple individual data payloads alongside pointers anchoring chain paths." },
+                        { q: "What structural asset makes Hash Tables highly efficient at data fetches?", o: ["Provides average constant time O(1) lookups", "Sorts items automatically", "Consumes zero memory footprint", "Avoids collision cases"], c: 0, e: "Hashing maps keys directly to specific array indexes, ensuring near-instant lookups." },
+                        { q: "Which tree traversal approach visits nodes in order: Left, Right, Root?", o: ["Post-order Traversal", "In-order Traversal", "Pre-order Traversal", "Level-order Traversal"], c: 0, e: "Post-order finishes evaluating sub-branches completely before committing the parent root." },
+                        { q: "A graph representation model mapping connections via a 2D grid matrix layout is an:", o: ["Adjacency Matrix", "Adjacency List", "Edge List", "Incidence Tree"], c: 0, e: "Adjacency matrices track vertex edge relationships via a intersecting rows and columns grid." },
+                        { q: "What condition is triggered when an array attempts an ingestion task beyond its allocated length boundary?", o: ["Buffer/Array Overflow", "Underflow Error", "Null Pointer Exception", "Memory Leak"], c: 0, e: "Pushing elements past static structural limits causes memory bounds array overflow errors." },
+                        { q: "A Min-Heap structure secures what invariant property arrangement rule across its layout?", o: ["Parent node value is ≤ child values", "Left children match right values", "Root holds maximum value", "Nodes form sorted chains"], c: 0, e: "Min-heaps preserve system structures where parent nodes stay smaller or equal to child entries." },
+                        { q: "What data structure is inherently used to execute a Depth-First Search (DFS) graph traversal?", o: ["Stack (or system recursion)", "Queue", "Priority Queue", "Hash Table"], c: 0, e: "DFS tracks path backtracking nodes using stack lifo behaviors (manually or via call stack recursion)." }
+                    ]}
+                ]
+            },
+            "t7": {
+                name: "Data Science Aptitude",
+                subs: [
+                    { name: "Machine Learning", items: [
+                        { q: "What is the primary target objective behind Supervised Machine Learning models?", o: ["Map inputs to known target labels", "Cluster unlabeled data groups", "Reward exploration steps", "Reduce raw data size"], c: 0, e: "Supervised models learn from training data sets containing matched input-output label pairs." },
+                        { q: "Overfitting in ML models manifests via which of the following performance traits?", o: ["High training accuracy but poor test accuracy", "Low training and test accuracy", "Excellent general performance", "Infinite loop crashes"], c: 0, e: "Overfitting happens when models memorize training noise patterns instead of learning generalized features." },
+                        { q: "Which evaluation metric is defined as the ratio of true positives to all predicted positives?", o: ["Precision", "Recall", "F1-Score", "Accuracy"], c: 0, e: "Precision = True Positives / (True Positives + False Positives), evaluating prediction accuracy accuracy." },
+                        { q: "What approach does Cross-Validation utilize to evaluate model performance reliability?", o: ["Partitions data into multiple rotating folds", "Uses external unverified online data", "Ignores test sets completely", "Applies random weights iteratively"], c: 0, e: "K-fold cross-validation rotates training and validation segments to protect testing telemetry." },
+                        { q: "The 'Kernel Trick' is a mathematical enhancement strategy typically deployed within which model architecture?", o: ["Support Vector Machines (SVM)", "Decision Trees", "K-Means", "Naive Bayes"], c: 0, e: "SVMs leverage kernel operations to transform low-dimensional non-linear spaces into higher linearly separable vector matrices." },
+                        { q: "What core optimization algorithm iteratively adjusts weights to minimize loss functions?", o: ["Gradient Descent", "Backpropagation", "Random Forest Selection", "A* Search Routing"], c: 0, e: "Gradient descent calculates function gradients to nudge weights towards global minimal error boundaries." },
+                        { q: "What learning strategy does Reinforcement Learning implement to train agent actions?", o: ["Trial-and-error driven via rewards/penalties", "Reading sorted Excel data rows", "Mimicking static master files", "None"], c: 0, e: "RL models optimize step behavior tracks inside environments utilizing scalar reward feedbacks." },
+                        { q: "The bias-variance tradeoff outlines what baseline balancing challenge in model engineering?", o: ["Balancing model simplification against sensitivity to noise", "Speed vs memory size", "Data size vs storage capacity", "None"], c: 0, e: "High bias underfits; high variance overfits. Tuning models requires optimizing the balance between both risks." },
+                        { q: "What is the primary role of an activation function within Neural Network layers?", o: ["Introduce non-linear properties into the system", "Normalize raw pixel matrices", "Calculate weight averages", "Prevent data leakage"], c: 0, e: "Activation functions enable networks to learn intricate non-linear relationships instead of simple linear models." },
+                        { q: "What ML paradigm uses an ensemble of multiple independent Decision Trees to build predictions?", o: ["Random Forest", "Linear Regression", "K-Nearest Neighbors", "Support Vector Machine"], c: 0, e: "Random Forests aggregate individual predictions from an ensemble of diverse decision trees." }
+                    ]},
+                    { name: "Statistical Models", items: [
+                        { q: "A p-value less than alpha (typically 0.05) leads to what analytical deduction outcome?", o: ["Reject the Null Hypothesis", "Accept the Null Hypothesis", "Data invalidation check", "None"], c: 0, e: "Low p-values show observed data patterns are highly improbable under null assumptions, justifying rejection." },
+                        { q: "What parameter does a Standard Normal Distribution hold for its mean and variance values?", o: ["Mean = 0, Variance = 1", "Mean = 1, Variance = 0", "Mean = 5, Variance = 10", "Mean = 0, Variance = 0"], c: 0, e: "Standard Gaussian Z-distributions are centered around a 0 mean holding a 1 unit variance baseline." },
+                        { q: "Linear regression equations evaluate relationships using what primary metric optimization criteria?", o: ["Minimize Sum of Squared Residuals (Ordinary Least Squares)", "Maximize accuracy logs", "Calculate cluster centroids", "None"], c: 0, e: "OLS regression works to minimize the sum of squared distances between data points and the regression line." },
+                        { q: "What statistical parameter evaluates the strength and directional vector of linear relationships?", o: ["Correlation Coefficient (r)", "Standard Deviation (σ)", "Median Index", "Anova Score"], c: 0, e: "Pearson's r scales from -1 to +1, describing direction and tightness of linear associations." },
+                        { q: "The Central Limit Theorem guarantees what property pattern emerges as sample sizes grow large?", o: ["Sample means approach a Normal Distribution shape", "Variance bounds expand infinitely", "Data entries become perfectly flat", "Outliers vanish completely"], c: 0, e: "CLT states that large sampling averages tend towards bell-shaped Gaussian curves, regardless of the source shape." },
+                        { q: "A Type I Error in hypothesis diagnostic testing happens when a system:", o: ["Rejects a True Null Hypothesis (False Positive)", "Accepts a Wrong Null Hypothesis", "Fails to run execution logs", "None"], c: 0, e: "Type I errors commit false alarms, rejecting baseline null realities that were actually correct." },
+                        { q: "What does R-squared measure in a regression analysis?", o: ["The proportion of variance explained by the model", "The absolute error rate", "The slope of the line", "The number of variables"], c: 0, e: "R-squared measures goodness-of-fit, showing the percentage of variance in the dependent variable explained by predictors." },
+                        { q: "The measure of data spread asymmetry around a central balance point is termed:", o: ["Skewness", "Kurtosis", "Variance", "Range Mapping"], c: 0, e: "Skewness measures directional tail asymmetry deviations across probability distributions." },
+                        { q: "What probability model tracks the count of independent events occurring across fixed intervals of space/time?", o: ["Poisson Distribution", "Binomial Distribution", "Uniform Distribution", "Exponential Model"], c: 0, e: "Poisson distributions track event rates across continuous spans (e.g., requests per hour)." },
+                        { q: "A sample standard deviation serves what primary analytical purpose?", o: ["Quantifies average data dispersion around the mean", "Calculates maximum bounds caps", "Finds the middle row item", "Extracts model coefficient counts"], c: 0, e: "Standard deviation evaluates how tightly or widely data entries scatter around their core mean location." }
+                    ]},
+                    { name: "Generative Pipes", items: [
+                        { q: "What neural architecture uses an adversarial game loop between a Generator and Discriminator?", o: ["Generative Adversarial Networks (GANs)", "Recurrent Neural Nets", "Transformer Matrices", "Autoencoders"], c: 0, e: "GANs pit generation generators against detection networks to iteratively sharpen synthesis fidelity." },
+                        { q: "What attention mechanism forms the primary engine inside Transformer architectures?", o: ["Self-Attention Mechanism", "Convolution Filtering", "Backpropagation Routing", "Pooling Matrix"], c: 0, e: "Self-attention enables models to track semantic relationships across word tokens simultaneously, bypassing sequential limits." },
+                        { q: "What is the primary operational role of Tokenization inside LLM generation pipelines?", o: ["Slices raw text into numerical token indexes", "Translates language phrases", "Compresses file byte sizes", "Removes spelling errors"], c: 0, e: "Tokenizers break character strings down into structured sub-words or character pieces mapped to index arrays." },
+                        { q: "What baseline capability defines Autoencoder model networks?", o: ["Compresses inputs into a latent bottleneck bottleneck space and reconstructs them", "Generates novel text prompts", "Classifies image pixel categories", "None"], c: 0, e: "Autoencoders learn compressed representations by squeezing data inputs into low-dimensional latent bottlenecks." },
+                        { q: "What sampling parameter controls the creativity or randomness behavior of LLM text generation?", o: ["Temperature", "Batch Size", "Learning Rate", "Embedding Size"], c: 0, e: "High temperature flattens token selection curves for creative outputs; low temperature forces predictable focus." },
+                        { q: "What process injects external accurate document context directly into prompt windows before generation loops?", o: ["Retrieval-Augmented Generation (RAG)", "Fine-Tuning", "Reinforcement Learning", "Quantization"], c: 0, e: "RAG searches document databases and appends verified contextual data to anchor generation accurately." },
+                        { q: "What does the 'GPT' acronym stand for in generative foundation models?", o: ["Generative Pre-trained Transformer", "General Pattern Tracking", "Global Prompt Technology", "Graphical Parameter Thread"], c: 0, e: "GPT represents a Generative Pre-trained Transformer architecture." },
+                        { q: "What specific risk defines an LLM 'Hallucination' event?", o: ["Model generating false facts with confident phrasing", "System crashing out of bounds", "Code compilation errors", "Infinite recursion hanging"], c: 0, e: "Hallucinations refer to instances where generative models construct incorrect data while maintaining valid syntax." },
+                        { q: "What optimization approach reduces generation weights down from 32-bit floats to 8-bit integers?", o: ["Quantization", "Pruning", "Distillation", "Embedding Expansion"], c: 0, e: "Quantization scales model parameters down to integers to save GPU memory and accelerate execution speeds." },
+                        { q: "The initial step mapping tokens into dense numerical coordinate vectors is called:", o: ["Embedding Layer mapping", "Tokenization slicing", "Softmax filtering", "Attention pooling"], c: 0, e: "Embeddings place categorical tokens into high-dimensional geometric vector spaces to preserve semantic meanings." }
+                    ]},
+                    { name: "Bayesian Networks", items: [
+                        { q: "Bayes' Theorem calculates what specific probability type?", o: ["Posterior Probability given new evidence", "Prior baseline probability only", "Joint distribution values", "Independent error spreads"], c: 0, e: "Bayes' formula updates prior beliefs into posterior probabilities based on incoming data evidence streams." },
+                        { q: "What structural graph framework underpins Bayesian Network architectures?", o: ["Directed Acyclic Graph (DAG)", "Undirected Circle network", "Bi-directional Grid matrix", "Linear Linked Chain"], c: 0, e: "Bayesian networks model causal parent-child dependencies using Directed Acyclic Graphs (DAGs)." },
+                        { q: "What condition is satisfied if the path between two variables is 'blocked' in a Bayesian network?", o: ["Conditional Independence (d-separation)", "Infinite correlation", "Structural data loss", "Deterministic mapping"], c: 0, e: "d-separation verifies that variables become conditionally independent when intervening nodes are locked or observed." },
+                        { q: "A Naive Bayes classifier operates assuming what core simplification parameter constraint?", o: ["All predictor features are completely independent given the class", "Features are highly correlated", "Data contains zero errors", "Labels are hidden"], c: 0, e: "The 'naive' assumption treats all input attributes as conditionally independent given the target state." },
+                        { q: "What matrix stores localized probability parameters at each node inside a Bayesian Network?", o: ["Conditional Probability Table (CPT)", "Identity Matrix", "Adjacency Matrix", "Covariance Spreadsheet"], c: 0, e: "Nodes capture statistical relationships with parent nodes inside a Conditional Probability Table (CPT)." },
+                        { q: "If P(A) = 0.4, P(B|A) = 0.3, find the joint probability value P(A ∩ B).", o: ["0.12", "0.70", "0.10", "0.35"], c: 0, e: "Joint probability P(A ∩ B) = P(A) * P(B|A) = 0.4 * 0.3 = 0.12." },
+                        { q: "What inference task updates node states across a network upon observing new evidence?", o: ["Belief Propagation / Updating", "Structure Learning", "Pruning", "Normal Form conversion"], c: 0, e: "Belief propagation passes likelihood indicators across network graphs to refresh node states." },
+                        { q: "A node's Markov Blanket within a Bayesian network contains which set of surrounding components?", o: ["Parents, children, and spouses' parents", "Every node in the network", "Only immediate direct children", "Root nodes only"], c: 0, e: "The Markov Blanket defines a node's full informational boundary, insulating it from external shifts." },
+                        { q: "What baseline calculation rule decomposes joint probabilities into chains of conditional parameters?", o: ["Chain Rule of Probability", "Inclusion-Exclusion rule", "Bayes denominator rule", "None"], c: 0, e: "The probability chain rule factorizes full joint distributions into sequences of local parent-conditional terms." },
+                        { q: "Learning a Bayesian network's architecture directly from raw data sets is known as:", o: ["Structure Learning", "Parameter Estimation", "Inference routine", "Clustering analysis"], c: 0, e: "Structure learning processes patterns mathematically to deduce the underlying causal DAG graph layout." }
+                    ]},
+                    { name: "K-Means Clustering", items: [
+                        { q: "What machine learning category does K-Means Clustering belong to?", o: ["Unsupervised Learning", "Supervised Classification", "Reinforcement Strategy", "Semi-supervised target"], c: 0, e: "K-Means groups unlabeled data patterns by proximity without using target training output vectors." },
+                        { q: "What metric is most commonly used to measure distance between items in K-Means?", o: ["Euclidean Distance", "Manhattan Metric", "Cosine Similarity", "Hamming Distance"], c: 0, e: "K-Means optimizes cluster profiles using straight-line geometric Euclidean distances." },
+                        { q: "What role does the 'K' parameter play in K-Means algorithms?", o: ["Defines the number of target clusters to form", "Counts the iterations loop", "Sets the learning rate speed", "Tracks dimensions variables"], c: 0, e: "The developer must specify 'K' to tell the engine exactly how many clusters to split the dataset into." },
+                        { q: "What graphical method helps developers choose the optimal number of clusters?", o: ["Elbow Method via Within-Cluster Sum of Squares (WCSS)", "ROC Curve plot", "Confusion Matrix grid", "Residual scatter plot"], c: 0, e: "The Elbow method tracks where adding more centroids stops providing significant improvements in cluster tightness (WCSS)." },
+                        { q: "How are cluster centroids updated during each iteration loop step?", o: ["Calculates the mean coordinates of all points assigned to that cluster", "Moves to the furthest outlier mark", "Stays fixed at initialization points", "Assigned completely at random"], c: 0, e: "Centroids shift iteratively to the geometric average position (mean) of their associated data members." },
+                        { q: "What structural vulnerability makes standard K-Means highly sensitive to initial setups?", o: ["Can get trapped in local optima depending on initial random seed locations", "Requires infinite memory storage", "Fails on numerical inputs", "Always yields identical trees"], c: 0, e: "Poor initial centroid placement can trap algorithms in sub-optimal configurations, a risk mitigated by routines like K-Means++." },
+                        { q: "How do extreme outlier data entries impact the K-Means clustering algorithm?", o: ["Distorts cluster boundaries by pulling centroids heavily towards them", "They are ignored automatically", "Accelerates processing runtime speed", "None"], c: 0, e: "Because K-Means relies on averaging coordinates, outliers pull centroids away from true high-density cluster centers." },
+                        { q: "When does the K-Means algorithm finalize its iteration execution sequence?", o: ["When centroids stop shifting or assignments freeze", "After exactly 5 steps", "When error rates reach absolute 0", "When all clusters contain equal counts"], c: 0, e: "The routine terminates when it reaches mathematical convergence, meaning data assignments freeze and centroids stabilize." },
+                        { q: "What variant initialization algorithm explicitly works to prevent poor initial cluster layouts?", o: ["K-Means++", "Hierarchical Agglomerative", "DBSCAN scan", "Linear Regression initialization"], c: 0, e: "K-Means++ spaces initial centroids far apart across the dataset to improve grouping consistency." },
+                        { q: "For what type of data distribution shapes does K-Means perform best?", o: ["Spherical and isotropic clusters", "Elongated chain structures", "Complex crescent shapes", "Overlapping rings data"], c: 0, e: "K-Means assumes clusters are spherical and equal size, struggling on complex or non-convex shapes." }
+                    ]}
+                ]
             }
         };
 
-        // UI Function: Switches the active topic dataset dynamically on user command
-        function loadAptitudeTopic(topicKey) {
-            const data = aptitudeDatabase[topicKey];
-            if (!data) return;
+        let database = {};
+        let activeTopicKey = "t1-s0";
+        let questionActiveIdx = 0;
+        let trackingStateResponses = {}; // Holds user choices for current test
 
-            document.getElementById("testTopicHeading").innerText = data.topic;
-            document.getElementById("questionIdLabel").innerText = "QUESTION ID: " + data.id;
-            document.getElementById("mainQuestionText").innerHTML = data.question;
-            
-            // Re-render Option Buttons securely
-            let optionsHtml = "";
-            data.options.forEach((opt, idx) => {
-                optionsHtml += `
-                    <div id="optionBlock_${idx}" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(${idx}, ${data.correctIndex}, '${btoa(data.explanation)}')">
-                        <font face="Arial" size="2"><b>${opt}</b></font>
-                    </div>
-                `;
+        // Parse and populate structured active system database
+        function loadSystemDatabase() {
+            Object.keys(rawQuestionTemplateMap).forEach((tKey) => {
+                const topic = rawQuestionTemplateMap[tKey];
+                topic.subs.forEach((sub, sIdx) => {
+                    const subKey = `${tKey}-s${sIdx}`;
+                    // Clone the template items array to allow independent shuffling
+                    database[subKey] = {
+                        topicName: topic.name,
+                        subtopicName: sub.name,
+                        questions: JSON.parse(JSON.stringify(sub.items)) 
+                    };
+                });
             });
-            document.getElementById("optionsContainer").innerHTML = optionsHtml;
-
-            // Clear response validation statuses
-            document.getElementById("validationFeedbackBox").style.display = "none";
         }
 
-        // Live Evaluation Engine: Evaluates the chosen index and updates themes instantly
-        function verifyAptitudeChoice(selectedIdx, correctIdx, encryptedExpl) {
-            // Disable further clicks on current set to simulate locked responses
-            const parent = document.getElementById("optionsContainer");
-            const divs = parent.getElementsByTagName("div");
+        // Shuffle questions helper using Fisher-Yates logic
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        // Setup Sidebar View
+        function initPortalLayoutSidebar() {
+            const container = document.getElementById("sidebarContainer");
+            let html = `<div class="sidebar-header">📁 APTITUDE MODULE PATTERNS</div>`;
             
-            for (let i = 0; i < divs.length; i++) {
-                divs[i].style.pointerEvents = "none"; // Lock interactions
-                if (i === correctIdx) {
-                    divs[i].style.backgroundColor = "#dcfce7"; // Green highlight for correct choice
-                    divs[i].style.borderColor = "#22c55e";
+            Object.keys(rawQuestionTemplateMap).forEach((tKey, tIdx) => {
+                const topic = rawQuestionTemplateMap[tKey];
+                const isOpen = tIdx === 0 ? "open" : "";
+                html += `
+                    <div class="module-accordion ${isOpen}" id="accordion-${tKey}">
+                        <button class="accordion-trigger" onclick="toggleAccordionFrame('accordion-${tKey}')">${topic.name}</button>
+                        <div class="accordion-content">
+                            <ul class="subtopic-list">
+                `;
+                topic.subs.forEach((sub, sIdx) => {
+                    const subKey = `${tKey}-s${sIdx}`;
+                    const isActive = subKey === activeTopicKey ? "active" : "";
+                    html += `
+                        <li class="subtopic-item">
+                            <button id="btn-${subKey}" class="${isActive}" onclick="changeActiveSubtopicModule('${subKey}')">
+                                <span>• ${sub.name}</span>
+                                <span class="sub-status" id="status-pill-${subKey}">10 Qs</span>
+                            </button>
+                        </li>
+                    `;
+                });
+                html += `</ul></div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function toggleAccordionFrame(id) {
+            const current = document.getElementById(id);
+            document.querySelectorAll(".module-accordion").forEach(el => {
+                if(el.id !== id) el.classList.remove("open");
+            });
+            current.classList.toggle("open");
+        }
+
+        function changeActiveSubtopicModule(key) {
+            document.querySelectorAll(".subtopic-item button").forEach(b => b.classList.remove("active"));
+            document.getElementById(`btn-${key}`).classList.add("active");
+            activeTopicKey = key;
+            questionActiveIdx = 0;
+            
+            // Wipe responses for the new module selected
+            clearTrackingResponsesForActiveModule();
+
+            document.getElementById("quizCardWindow").style.display = "block";
+            document.getElementById("scorecardWindow").style.display = "none";
+            
+            renderQuizIndexState();
+        }
+
+        function clearTrackingResponsesForActiveModule() {
+            for (let q = 0; q < 10; q++) {
+                delete trackingStateResponses[`${activeTopicKey}-q-${q}`];
+            }
+        }
+
+        function renderQuizIndexState() {
+            const currentPool = database[activeTopicKey];
+            const qData = currentPool.questions[questionActiveIdx];
+
+            document.getElementById("testTopicHeading").innerText = `${currentPool.topicName} — ${currentPool.subtopicName}`;
+            document.getElementById("questionIdLabel").innerText = `ID: ${qData.id || 'Q-Apt'}`;
+            document.getElementById("mainQuestionText").innerHTML = qData.q;
+
+            let html = "";
+            qData.o.forEach((opt, oIdx) => {
+                html += `<div id="optNode_${oIdx}" class="option-node" onclick="registerUserChoice(${oIdx}, ${qData.c})">${opt}</div>`;
+            });
+            document.getElementById("optionsContainer").innerHTML = html;
+
+            const feedbackPanel = document.getElementById("validationFeedbackBox");
+            feedbackPanel.style.display = "none";
+            document.getElementById("explanationText").innerText = qData.e;
+
+            // Retain selection if answered previously
+            const stateKey = `${activeTopicKey}-q-${questionActiveIdx}`;
+            if (trackingStateResponses[stateKey] !== undefined) {
+                applyColorHighlightEffects(trackingStateResponses[stateKey], qData.c);
+            }
+
+            // Pagination Sync
+            document.getElementById("questionCounterLabel").innerText = `Question ${questionActiveIdx + 1} of 10`;
+            document.getElementById("prevBtn").disabled = questionActiveIdx === 0;
+            
+            if (questionActiveIdx === 9) {
+                document.getElementById("nextBtn").style.display = "none";
+                document.getElementById("submitSubtopicBtn").style.display = "block";
+            } else {
+                document.getElementById("nextBtn").style.display = "block";
+                document.getElementById("submitSubtopicBtn").style.display = "none";
+                document.getElementById("nextBtn").disabled = false;
+            }
+        }
+
+        function navigateQuestion(offset) {
+            questionActiveIdx += offset;
+            renderQuizIndexState();
+        }
+
+        function registerUserChoice(selected, correct) {
+            const stateKey = `${activeTopicKey}-q-${questionActiveIdx}`;
+            if(trackingStateResponses[stateKey] !== undefined) return; // Locked
+
+            trackingStateResponses[stateKey] = selected;
+            applyColorHighlightEffects(selected, correct);
+        }
+
+        // Constraint Verified: Highlights purely via Green / Red CSS states, no labels appended.
+        function applyColorHighlightEffects(selected, correct) {
+            const nodes = document.getElementsByClassName("option-node");
+            
+            for (let i = 0; i < nodes.length; i++) {
+                nodes[i].style.pointerEvents = "none"; 
+                if (i === correct) {
+                    nodes[i].classList.add("correct"); 
                 }
             }
 
-            if (selectedIdx !== correctIdx) {
-                // If incorrect selection, highlight chosen item in light red tint
-                document.getElementById("optionBlock_" + selectedIdx).style.backgroundColor = "#fee2e2";
-                document.getElementById("optionBlock_" + selectedIdx).style.borderColor = "#ef4444";
-                
-                document.getElementById("statusHeader").innerHTML = "<font color='#b91c1c'>❌ EVALUATION FAILURE — INCORRECT RESPONSE</font>";
-                document.getElementById("validationFeedbackBox").style.backgroundColor = "#fff1f2";
-                document.getElementById("validationFeedbackBox").style.borderColor = "#fca5a5";
-            } else {
-                document.getElementById("statusHeader").innerHTML = "<font color='#166534'>🟢 EVALUATION SUCCESS — RESPONSE MATCHED</font>";
-                document.getElementById("validationFeedbackBox").style.backgroundColor = "#f0fdf4";
-                document.getElementById("validationFeedbackBox").style.borderColor = "#bbf7d0";
+            if (selected !== correct) {
+                document.getElementById(`optNode_${selected}`).classList.add("incorrect"); 
             }
 
-            // Un-shroud explanation box layout parameters
-            document.getElementById("explanationText").innerHTML = atob(encryptedExpl);
             document.getElementById("validationFeedbackBox").style.display = "block";
         }
+
+        function calculateAndShowReport() {
+            const currentPool = database[activeTopicKey];
+            let scoreCount = 0;
+
+            for (let q = 0; q < 10; q++) {
+                const stateKey = `${activeTopicKey}-q-${q}`;
+                const chosen = trackingStateResponses[stateKey];
+                const correct = currentPool.questions[q].c;
+                
+                if (chosen !== undefined && chosen === correct) {
+                    scoreCount++;
+                }
+            }
+
+            const wrongCount = 10 - scoreCount;
+            const percentage = (scoreCount / 10) * 100;
+
+            document.getElementById("quizCardWindow").style.display = "none";
+            const scorecard = document.getElementById("scorecardWindow");
+            scorecard.style.display = "block";
+
+            document.getElementById("scorecardMetaTitle").innerText = `${currentPool.topicName} Test: [${currentPool.subtopicName}] Evaluation Complete`;
+            document.getElementById("scorePercentageDisplay").innerText = `${percentage}%`;
+            document.getElementById("totalQuestionsDisplay").innerText = "10";
+            document.getElementById("correctAnswersDisplay").innerText = scoreCount;
+            document.getElementById("wrongAnswersDisplay").innerText = wrongCount;
+
+            const statusPill = document.getElementById(`status-pill-${activeTopicKey}`);
+            statusPill.innerText = `Score: ${scoreCount}/10`;
+            statusPill.classList.add("completed");
+        }
+
+        // Functional Requirement Added: Shuffles questions completely fresh and clears any colored marking tags
+        function resetShuffleAndRestartQuiz() {
+            // Shuffle the raw question items inside active subtopic array
+            shuffleArray(database[activeTopicKey].questions);
+            
+            // Clear choices history for this subtopic module completely
+            clearTrackingResponsesForActiveModule();
+            
+            // Reset indexes
+            questionActiveIdx = 0;
+
+            // Transition UI displays back to fresh testing state
+            document.getElementById("scorecardWindow").style.display = "none";
+            document.getElementById("quizCardWindow").style.display = "block";
+            
+            renderQuizIndexState();
+        }
+
+        // Initializer Execution Sequence
+        loadSystemDatabase();
+        initPortalLayoutSidebar();
+        renderQuizIndexState();
     </script>
-</head>
-<body bgcolor="#f4f6f9" text="#222222">
-
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Quantitative Matrix Aptitude & Logical Reasoning Arenas</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
-    </header>
-    <br>
-
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="aptitude.html"><font color="#3b82f6" face="Arial"><b>Aptitude Tests</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="coding.html"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="resume.html"><font color="#ffffff" face="Arial">Resume Builder</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
-    </nav>
-    <br>
-
-    <table width="100%" cellpadding="0" cellspacing="5" border="0">
-        <tr>
-            <td width="25%" valign="top">
-                <table width="100%" cellpadding="12" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                    <tr bgcolor="#0f172a">
-                        <td><b><font color="white" face="Arial" size="2">📁 APTITUDE MODULE PATTERNS</font></b></td>
-                    </tr>
-                    
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Quantitative Aptitude Framework (40)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('quant-01')"><font face="Arial" size="2" color="#2563eb">701 • Permutation Matrices</font></a><br><br>
-                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('quant-02')"><font face="Arial" size="2" color="#2563eb">705 • Relative Velocity Vectors</font></a>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Logical Reasoning Array (30)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('logic-01')"><font face="Arial" size="2" color="#2563eb">301 • Syllogism Validity Pointers</font></a>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Verbal & Grammar Compilers (20)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('verbal-01')"><font face="Arial" size="2" color="#2563eb">201 • Idiomatic Core Constructs</font></a>
-                        </td>
-                    </tr>
-
-                    <tr bgcolor="#f1f5f9">
-                        <td><b><font face="Arial" size="2" color="#0f172a">Data Interpretation Sets (10)</font></b></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            &bull; <a href="javascript:void(0);" onclick="loadAptitudeTopic('di-01')"><font face="Arial" size="2" color="#2563eb">901 • Pie Telemetry Allocation</font></a>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-
-            <td width="75%" valign="top" style="padding-left: 5px;">
-                <table width="100%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                    <tr>
-                        <td>
-                            <table bgcolor="#eff6ff" cellpadding="6" cellspacing="0" style="border: 1px solid #bfdbfe; width: 100%;">
-                                <tr>
-                                    <td>
-                                        <b><font id="testTopicHeading" color="#1e40af" face="Arial" size="3">Permutations & Probability Matrix</font></b>
-                                    </td>
-                                    <td align="right">
-                                        <b><font id="questionIdLabel" color="#1e40af" face="Courier New" size="2">QUESTION ID: Q-701</font></b>
-                                    </td>
-                                </tr>
-                            </table>
-                            <br><br>
-
-                            <h3><font color="#0f172a" face="Arial">Problem Formulation:</font></h3>
-                            <p id="mainQuestionText" style="line-height: 1.6; font-size: 15px;"><font face="Arial" color="#334155">
-                                In how many distinct ways can the letters of the word <b>'MATRIX'</b> be arranged such that the vowels always occupy the even positions dynamically?
-                            </font></p>
-                            <br><br>
-
-                            <h3><font color="#0f172a" face="Arial">Select Your Answer Choice Vector:</font></h3>
-                            <div id="optionsContainer">
-                                <div id="optionBlock_0" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(0, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
-                                    <font face="Arial" size="2"><b>A) 12 arrangements</b></font>
-                                </div>
-                                <div id="optionBlock_1" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(1, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
-                                    <font face="Arial" size="2"><b>B) 36 arrangements</b></font>
-                                </div>
-                                <div id="optionBlock_2" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(2, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
-                                    <font face="Arial" size="2"><b>C) 144 arrangements</b></font>
-                                </div>
-                                <div id="optionBlock_3" style="padding: 14px; margin-bottom: 10px; background-color: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px;" onclick="verifyAptitudeChoice(3, 1, 'VGhlIHdvcmQgTUFUUklYIGhhcyA2IGxldHRlcnM6IENvbnNvbmFudHMgPSBNLCBULCBSLCBYICg0KSwgVm93ZWxzID0gQSwgSSAoMikuIEV2ZW4gcG9zaXRpb25zIGF2YWlsYWJsZSBhcmUgMm5kLCA0dGgsIGFuZCA2dGggKDMgcG9zaXRpb25zKS4gV2UgY2FuIHNlbGVjdCBhbmQgYXJyYW5nZSAyIHZvd2VscyBpbiAzIGV2ZW4gcG9zaXRpb25zIGluIDNQMiA9IDYgd2F5cy4gVGhlIHJlbWFpbmluZyA0IGNvbnNvbmFudHMgY2FuIGJlIGFycmFuZ2VkIGluIHRoZSByZW1haW5pbmcgNCBwb3NpdGlvbnMgaW4gNCEgPSAyNCB3YXlzLiBUb3RhbCBhcnJhbmdlbWVudHMgPSA2ICZ0aW1lczsgMjQgPSAzNiB3YXlzLg==')">
-                                    <font face="Arial" size="2"><b>D) 720 arrangements</b></font>
-                                </div>
-                            </div>
-                            <br>
-
-                            <div id="validationFeedbackBox" style="display: none; border: 1px solid #cbd5e1; padding: 20px; border-radius: 4px;">
-                                <h4 id="statusHeader" style="margin-top: 0; margin-bottom: 10px;">Status: Evaluated</h4>
-                                <hr color="#cbd5e1">
-                                <p style="margin-bottom: 5px;"><b><font face="Arial" size="2">Mathematical Core Proof Explanation:</font></b></p>
-                                <p id="explanationText" style="font-family: 'Courier New', monospace; font-size: 13px; color: #222222; line-height: 1.5; margin-top: 0;"></p>
-                            </div>
-
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-    <br>
-
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Diagnostic Testing Framework</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Aptitude assessment records synchronizing under token candidate identity <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
-    </footer>
-
 </body>
 </html>

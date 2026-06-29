@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Curriculum Node Environment - Smart Portal</title>
+    <style>
+        :root {
+            --bg-master: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Dark Theme Synchronization Core */
+        [data-theme="dark"] {
+            --bg-master: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-surface-alt: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-light: #94a3b8;
+            --primary: #3b82f6;
+            --primary-light: #1e3a8a;
+            --accent: #60a5fa;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--bg-master); color: var(--text-main); line-height: 1.5; transition: var(--transition); }
+        a { text-decoration: none; color: inherit; }
+
+        /* Portal Header Layout Structure Match */
+        .portal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 25px 40px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .header-logo-side { display: flex; align-items: center; }
+        .header-title-centered { text-align: center; }
+        .header-title-centered h1 { font-size: 26px; color: var(--primary); font-weight: 800; }
+        .header-title-centered h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-meta-right { text-align: right; }
+        .header-meta-right h3 { color: var(--accent); font-size: 16px; font-weight: 700; }
+        .header-meta-right p { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+        /* Navigation Bar */
+        .portal-nav {
+            background: #0f172a;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li a {
+            display: block;
+            padding: 18px 15px;
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-links li a:hover, .nav-links li.active a { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+        .nav-links li.active a { border-bottom: 3px solid var(--accent); }
+        
+        .nav-controls { display: flex; align-items: center; gap: 20px; }
+        .nav-clock-node { color: #94a3b8; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .live-pulse-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; }
+        .theme-btn { background: transparent; border: 1px solid #334155; color: #f8fafc; padding: 8px 14px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .theme-btn:hover { background: #ffffff; color: #0f172a; border-color: #ffffff; }
+
+        /* Workspace Elements */
+        .main-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .content-panel { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 6px; padding: 30px; box-shadow: var(--shadow); transition: var(--transition); }
+        
+        .course-title-header { margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .course-title-header h2 { color: var(--primary); font-size: 24px; font-weight: 800; }
+        
+        .badge-rack { display: flex; gap: 10px; margin-top: 8px; align-items: center; }
+        .course-id-tag { display: inline-block; background: var(--bg-master); padding: 4px 10px; border-radius: 4px; font-family: monospace; font-size: 12px; color: var(--accent); font-weight: bold; border: 1px solid var(--border-color); }
+        .score-index-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #fff; }
+
+        /* Dynamic Metrics Segment Overlay */
+        .analytics-insight-shelf { background: var(--bg-surface-alt); border-left: 4px solid var(--accent); padding: 15px 20px; border-radius: 0 4px 4px 0; margin-bottom: 25px; border: 1px solid var(--border-color); border-left-width: 4px; }
+        .analytics-insight-shelf h4 { font-size: 14px; color: var(--text-main); font-weight: 700; margin-bottom: 4px; }
+        .analytics-insight-shelf p { font-size: 13px; color: var(--text-muted); }
+
+        .syllabus-block { margin-top: 25px; }
+        .syllabus-block h4 { font-size: 15px; color: var(--text-light); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+        
+        .topic-row { background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: 4px; padding: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; transition: var(--transition); }
+        .topic-row:hover { transform: translateX(4px); border-color: var(--accent); }
+        .topic-meta h5 { font-size: 15px; color: var(--text-main); font-weight: 700; }
+        .topic-meta p { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+        
+        .action-button { background: var(--success); color: white; border: none; padding: 10px 20px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: var(--transition); letter-spacing: 0.3px; }
+        .action-button:hover { opacity: 0.9; transform: translateY(-1px); }
+        .back-link { display: inline-block; margin-top: 25px; font-size: 14px; color: var(--accent); font-weight: bold; text-decoration: none; transition: var(--transition); }
+        .back-link:hover { transform: translateX(-3px); }
+
+        /* Portal Footer */
+        footer { background: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 25px; text-align: center; margin-top: 60px; transition: var(--transition); }
+        footer p { font-size: 13px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <header class="portal-header">
+        <div class="header-logo-side">
+            <img src="logo.png" alt="Portal Logo" width="60" onerror="this.style.display='none';">
+        </div>
+        <div class="header-title-centered">
+            <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+            <h3>Asynchronous AI Mock Panels & Real-Time Articulation Analytics</h3>
+        </div>
+        <div class="header-meta-right">
+            <h3 id="displayUserName">Krishna Priya</h3>
+            <p id="displayUserRoll">Roll No: 23ITXXX</p>
+        </div>
+    </header>
+
+    <nav class="portal-nav">
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Dashboard</a></li>
+            <li class="active"><a href="mock.html">Mock Interviews</a></li>
+        </ul>
+        <div class="nav-controls">
+            <div class="nav-clock-node">
+                <div class="live-pulse-dot"></div>
+                <span id="liveClockDisplay">Syncing...</span>
+            </div>
+            <button class="theme-btn" onclick="toggleLocalThemeMatrix()">Dark Mode</button>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <div class="content-panel">
+            <div class="course-title-header">
+                <div>
+                    <h2 id="courseTitleField">Curriculum Recommendation Module</h2>
+                    <div class="badge-rack">
+                        <div id="courseIdBadge" class="course-id-tag">COURSE_ID</div>
+                        <div id="scoreMetricBadge" class="score-index-badge">Score: --</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-insight-shelf" id="aiDiagnosticShelf">
+                <h4 id="diagnosticTitle">AI Evaluation Performance Diagnostics Loaded</h4>
+                <p id="diagnosticDesc">Parsing metric stream arguments...</p>
+            </div>
+
+            <div class="syllabus-block">
+                <h4 id="breakdownTitleLabel">Targeted Adaptive Syllabus Topics</h4>
+                <div id="topicsTargetRack">
+                    </div>
+            </div>
+
+            <a href="mock.html" class="back-link">← Return to Interview Hub</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Smart Interview Preparation Portal • Secure Administrative Dashboard Environment</p>
+    </footer>
+
+    <script>
+        // Check Session Authentication Rules
+        if (sessionStorage.getItem("userLoggedIn") !== "true") {
+            // Fallback parameters or redirect handling matching your index infrastructure
+            console.log("No explicit authentication session identified, loading default user framework context.");
+        }
+
+        // Hydrate identity components
+        const activeName = sessionStorage.getItem("sessionUsername") || "Krishna Priya";
+        const activeRoll = sessionStorage.getItem("sessionRollNo") || "23ITXXX";
+        document.getElementById("displayUserName").innerText = activeName;
+        document.getElementById("displayUserRoll").innerText = "Roll No: " + activeRoll;
+
+        // Ticker Clock Synchronization Module
+        function syncLocalClockNode() {
+            const dateObj = new Date();
+            document.getElementById("liveClockDisplay").innerText = dateObj.toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric'
+            }) + " | " + dateObj.toLocaleTimeString();
+        }
+        setInterval(syncLocalClockNode, 1000);
+        syncLocalClockNode();
+
+        // Theme Toggle Loop Matrix
+        function toggleLocalThemeMatrix() {
+            const rootNode = document.documentElement;
+            if (rootNode.getAttribute("data-theme") === "dark") {
+                rootNode.removeAttribute("data-theme");
+            } else {
+                rootNode.setAttribute("data-theme", "dark");
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Read Routing URL matrices (?courseId=Java-8-JVM&score=65)
+            const URLParameters = new URLSearchParams(window.location.search);
+            const courseId = URLParameters.get('courseId') || 'Java-8-JVM';
+            const parsedScore = parseFloat(URLParameters.get('score')) || 0;
+
+            document.getElementById("courseIdBadge").innerText = "ID: " + courseId.toUpperCase();
+            
+            // Render Score Badge with Conditional Color Alerts
+            const scoreBadge = document.getElementById("scoreMetricBadge");
+            scoreBadge.innerText = "Performance Match: " + parsedScore.toFixed(1) + "%";
+            if (parsedScore < 75) {
+                scoreBadge.style.backgroundColor = "var(--danger)";
+            } else if (parsedScore < 88) {
+                scoreBadge.style.backgroundColor = "var(--warning)";
+            } else {
+                scoreBadge.style.backgroundColor = "var(--success)";
+            }
+
+            // Centralized Adaptive Knowledge Domain Database
+            const dynamicCurriculumDatabase = {
+                'Java-8-JVM': {
+                    title: "Advanced JVM Architecture & Runtime Tuning",
+                    diagnosticLow: "Your heap optimization vocabulary displayed missing memory mapping nodes. This foundational track has been adjusted to focus heavily on memory leaks and Garbage Collection.",
+                    diagnosticHigh: "Excellent technical baseline! This acceleration track focuses on high-performance flag allocations and micro-optimizations.",
+                    lowScoreTopics: [
+                        { name: "Core Generational Memory Mapping (Eden, Survivor, Tenured Spaces)", duration: "60 Mins" },
+                        { name: "Detecting and Preventing JVM Memory Leaks & Thread Starvation", duration: "90 Mins" },
+                        { name: "Foundations of Garbage Collection Execution Loops", duration: "45 Mins" }
+                    ],
+                    highScoreTopics: [
+                        { name: "Tuning GC Threshold Flags for Low-Latency Execution Arrays", duration: "75 Mins" },
+                        { name: "Analyzing JIT Compiler Visual VM Execution Stacks", duration: "90 Mins" }
+                    ]
+                },
+                'Java-Scalability': {
+                    title: "Java Backend Scalability & Multi-Threading Paradigms",
+                    diagnosticLow: "Critical thread concurrency race conditions detected in your submission model. Review the structural safety mechanics outlined below.",
+                    diagnosticHigh: "Advanced multi-threading competence recognized. Moving directly to work-stealing performance analytics tracks.",
+                    lowScoreTopics: [
+                        { name: "Thread Lifecycle Safeties & Synchronized Mutex Locks", duration: "75 Mins" },
+                        { name: "Atomic Reference Frameworks and Race Condition Prevention", duration: "60 Mins" }
+                    ],
+                    highScoreTopics: [
+                        { name: "ForkJoinPool Structural Mechanics and Work-Stealing Optimization", duration: "90 Mins" },
+                        { name: "Custom ThreadPoolExecutor Boundary Configurations", duration: "120 Mins" }
+                    ]
+                },
+                'DB-BTree': {
+                    title: "Relational Query Architecture & High-Performance Indexing",
+                    diagnosticLow: "Query processing timelines indicated non-indexed traversal bottlenecks. This module establishes core relational index trees.",
+                    diagnosticHigh: "Strong relational schema performance. Advancing your timeline to cover highly scalable distributed write logging pipelines.",
+                    lowScoreTopics: [
+                        { name: "B-Tree Node Balancing Arrays & Node Split Mechanics", duration: "90 Mins" },
+                        { name: "Clustered versus Non-Clustered Index Search Complexities", duration: "60 Mins" }
+                    ],
+                    highScoreTopics: [
+                        { name: "LSM-Tree Write-Pipeline Internals vs B-Trees at Scale", duration: "120 Mins" },
+                        { name: "Optimizing Multi-Tenant Sharding Distribution Matrices", duration: "90 Mins" }
+                    ]
+                }
+            };
+
+            // Parse selected course block with structural fallbacks
+            const activeCourseNode = dynamicCurriculumDatabase[courseId] || {
+                title: "Custom Down-Channel Recommendation Path",
+                diagnosticLow: "Reviewing fundamental engineering principles based on current metric constraints.",
+                diagnosticHigh: "Accelerating custom knowledge loops.",
+                lowScoreTopics: [{ name: "Foundational conceptual framework analytics node", duration: "45 Mins" }],
+                highScoreTopics: [{ name: "Advanced enterprise scaling vector study", duration: "60 Mins" }]
+            };
+
+            // Set Title Header
+            document.getElementById("courseTitleField").innerText = activeCourseNode.title;
+
+            // Switch layout branches conditionally depending on User Marks
+            let adaptiveTopicsList = [];
+            const diagnosticDescNode = document.getElementById("diagnosticDesc");
+            
+            if (parsedScore < 80) {
+                adaptiveTopicsList = activeCourseNode.lowScoreTopics;
+                diagnosticDescNode.innerText = activeCourseNode.diagnosticLow;
+                document.getElementById("aiDiagnosticShelf").style.borderLeftColor = "var(--danger)";
+                document.getElementById("breakdownTitleLabel").innerText = "⚠️ Required Remediation Syllabus topics";
+            } else {
+                adaptiveTopicsList = activeCourseNode.highScoreTopics;
+                diagnosticDescNode.innerText = activeCourseNode.diagnosticHigh;
+                document.getElementById("aiDiagnosticShelf").style.borderLeftColor = "var(--success)";
+                document.getElementById("breakdownTitleLabel").innerText = "🚀 Advanced Upskilling Accelerators";
+            }
+
+            // Clear framework cards and render adaptive rows dynamically
+            const rack = document.getElementById("topicsTargetRack");
+            rack.innerHTML = "";
+
+            adaptiveTopicsList.forEach(topic => {
+                const row = document.createElement("div");
+                row.className = "topic-row";
+                row.innerHTML = `
+                    <div class="topic-meta">
+                        <h5>${topic.name}</h5>
+                        <p>Estimated focus depth: <b>${topic.duration}</b></p>
+                    </div>
+                    <button class="action-button" onclick="alert('Initializing runtime streaming module sandbox for: ${topic.name}')">Launch</button>
+                `;
+                rack.appendChild(row);
+            });
+        });
+    </script>
+</body>
+</html>

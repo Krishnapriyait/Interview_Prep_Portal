@@ -3,197 +3,761 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIP001 - Interactive Resume Builder Layer</title>
+    <title>SIP001 - Modern Interactive Resume Builder Workspace</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --success-hover: #059669;
+            --warning-bg: #fffbe6;
+            --warning-border: #ffe58f;
+            --warning-text: #d46b08;
+            --border-color: #e2e8f0;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 0;
+        }
+
+        /* Interactive Header & Navigation Styling */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 24px 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand-logo {
+            background: #ffffff;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title h3 {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .user-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: right;
+            backdrop-filter: blur(4px);
+        }
+
+        .user-badge h3 {
+            font-size: 15px;
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .user-badge p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        nav {
+            background-color: #1e293b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0 40px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 16px 20px;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links a.active {
+            border-bottom: 3px solid var(--primary);
+            color: #ffffff;
+        }
+
+        /* Modern Workspace CSS Layout Matrix */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Interactive Card Panels */
+        .card-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            padding: 30px;
+            transition: var(--transition);
+        }
+
+        .card-panel:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel-header {
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 15px;
+        }
+
+        .panel-header h3 {
+            font-size: 18px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .panel-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Form Controller Inputs Layout */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Feedback Dynamic Box Widget */
+        .improvement-box {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 25px;
+            transition: var(--transition);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .improvement-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--warning-text);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .improvement-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 12.5px;
+            color: #7c2d12;
+        }
+
+        .improvement-list li {
+            margin-bottom: 4px;
+        }
+
+        /* Professional Modern UI Button System */
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: var(--success-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Target Mirror Presentation Corporate Resume Blueprint Sheet */
+        .resume-main-sheet {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 30px;
+            transition: var(--transition);
+        }
+
+        .resume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .resume-title h2 {
+            font-size: 26px;
+            color: var(--text-dark);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        .resume-title h4 {
+            font-size: 15px;
+            color: #4f46e5;
+            font-weight: 600;
+            margin-top: 4px;
+            transition: var(--transition);
+        }
+
+        .resume-contact {
+            text-align: right;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .resume-section-title {
+            font-size: 14px;
+            color: #1e3a8a;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            margin-top: 20px;
+            border-left: 3px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .resume-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .resume-table td {
+            padding: 10px 14px;
+            font-size: 13.5px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+        }
+
+        .resume-academic-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .resume-list {
+            padding-left: 20px;
+        }
+
+        .resume-list li {
+            margin-bottom: 12px;
+            font-size: 13.5px;
+            color: #334155;
+        }
+
+        /* Dynamic Visual Transition Pulse Highlight Engine */
+        .live-pulse {
+            animation: pulseHighlight 0.6s ease-out;
+        }
+
+        @keyframes pulseHighlight {
+            0% { background-color: rgba(79, 70, 229, 0.15); border-radius: 4px; }
+            100% { background-color: transparent; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Core System Print Overrides for Corporate Clean Isolation */
+        @media print {
+            header, nav, footer, .control-section-panel, .no-print, .btn-stack {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .workspace-grid {
+                display: block;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            .resume-main-sheet {
+                border: none !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                position: static;
+                width: 100% !important;
+            }
+        }
+
+        footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 30px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        footer p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
     <script>
-        // Security Check: Guard rail blocking view access if user session isn't true
+        // Security Check Guard Rail: Verify Authentication Session Matrix
         if (sessionStorage.getItem("userLoggedIn") !== "true") {
             window.location.href = "login.html";
         }
 
-        // Action Trigger for Generation Simulation
+        // Global Hydration Cycle on Window Bootup Initialization
+        window.onload = function() {
+            hydrateProfileDataMatrix(false);
+            setupRealTimeListeners();
+        };
+
+        function hydrateProfileDataMatrix(triggerAlert) {
+            const loggedInUser = sessionStorage.getItem("currentUserName") || "Krishna Priya";
+            const loggedInRegNo = sessionStorage.getItem("currentUserRegNo") || "23ITXXX";
+            const loggedInEmail = sessionStorage.getItem("currentUserEmail") || "support@smartinterview.com";
+
+            // Fetch structural data array from Student Profile Context Matrix
+            const storedPayload = localStorage.getItem("studentProfileData");
+            let profile = {};
+            
+            if (storedPayload) {
+                try {
+                    profile = JSON.parse(storedPayload);
+                } catch (e) {
+                    console.error("Failure compiling payload tracking data logs:", e);
+                }
+            }
+
+            // Map and hydrate Form fields with structural parameters
+            document.getElementById("formName").value = profile.personal?.name || loggedInUser;
+            document.getElementById("formRegNo").value = profile.personal?.registrationNumber || loggedInRegNo;
+            document.getElementById("formEmail").value = profile.personal?.email || loggedInEmail;
+            document.getElementById("formPhone").value = profile.personal?.phone || "+91 9876543210";
+            
+            document.getElementById("formTechStack").value = profile.skills || "Java 8, Android SDK, SQLite, Firebase, Git";
+            document.getElementById("formProjectAbstract").value = profile.experience?.projects || "Smart Expense Manager: Real-time transactional tracking system utilizing an asynchronous Firebase architecture, structured SQLite backends, and modular Java layouts to track performance indices securely.";
+            document.getElementById("formInternships").value = profile.experience?.internships || "Android App Development Intern at Nexus Software Solutions (2 Months Framework Contract)";
+            
+            document.getElementById("formAcademicDegree").value = profile.academics?.degree || "B.Tech Information Technology";
+            document.getElementById("formAcademicCgpa").value = profile.academics?.cgpa || "8.5";
+
+            if (triggerAlert) {
+                alert("Data parameters fetched from register.html matrix refreshed successfully!");
+            }
+
+            // Render visual layer
+            evaluateAndSyncLayoutBlueprint(false);
+        }
+
+        // Assign realtime action listeners across all input elements
+        function setupRealTimeListeners() {
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    evaluateAndSyncLayoutBlueprint(true, this.id);
+                });
+            });
+        }
+
+        // Layout Synchronization & Analysis Engine
+        function evaluateAndSyncLayoutBlueprint(isRealTime, triggerId) {
+            const name = document.getElementById("formName").value;
+            const regNo = document.getElementById("formRegNo").value;
+            const email = document.getElementById("formEmail").value;
+            const phone = document.getElementById("formPhone").value;
+            const jobTitle = document.getElementById("formJobTitle").value;
+            const techStack = document.getElementById("formTechStack").value;
+            const projectAbstract = document.getElementById("formProjectAbstract").value;
+            const internships = document.getElementById("formInternships").value;
+            const degree = document.getElementById("formAcademicDegree").value;
+            const cgpa = document.getElementById("formAcademicCgpa").value;
+
+            // Sync global identity panels
+            document.getElementById("uiHeaderName").innerText = name;
+            document.getElementById("uiHeaderRegNo").innerText = regNo;
+            document.getElementById("uiFooterSignature").innerText = name;
+            document.getElementById("uiFooterRegNo").innerText = regNo;
+
+            // Map and trigger live transition animation updates
+            updateField("uiDocName", name.toUpperCase(), isRealTime, triggerId === "formName");
+            updateField("uiDocTitle", jobTitle, isRealTime, triggerId === "formJobTitle");
+            updateField("uiDocEmail", email, isRealTime, triggerId === "formEmail");
+            updateField("uiDocPhone", phone, isRealTime, triggerId === "formPhone");
+            updateField("uiDocSkillsRow", techStack, isRealTime, triggerId === "formTechStack");
+            updateField("uiDocProjectText", projectAbstract, isRealTime, triggerId === "formProjectAbstract");
+            updateField("uiDocInternText", internships, isRealTime, triggerId === "formInternships");
+            updateField("uiDocDegree", degree, isRealTime, triggerId === "formAcademicDegree");
+            updateField("uiDocCgpa", cgpa + " CGPA", isRealTime, triggerId === "formAcademicCgpa");
+
+            // Algorithmic Gap Analysis Tracking Panel Layout Matrix
+            const titleLower = jobTitle.toLowerCase();
+            const skillLower = techStack.toLowerCase();
+            const targetFeedbackList = document.getElementById("uiImprovementFeedbackList");
+            
+            targetFeedbackList.innerHTML = "";
+            let suggestions = [];
+
+            if (titleLower.includes("architect") || titleLower.includes("engineer")) {
+                if (!skillLower.includes("system design") && !skillLower.includes("architecture")) {
+                    suggestions.push("<b>System Design Frameworks</b>: Add professional enterprise software deployment routing schemas.");
+                }
+                if (!skillLower.includes("java 8") && !skillLower.includes("spring")) {
+                    suggestions.push("<b>Backend Concurrency Logs</b>: Include high-throughput synchronous data parsing threads models.");
+                }
+                if (!skillLower.includes("firebase") && !skillLower.includes("cloud")) {
+                    suggestions.push("<b>Cloud Infrastructure Telemetry</b>: Incorporate asynchronous persistent message queues architectures.");
+                }
+            }
+
+            if (suggestions.length === 0) {
+                suggestions.push("<b>Operational Clearance Confirmed</b>: Technical stack parameters trace perfectly against current target profile guidelines.");
+            } else {
+                suggestions.push("<b>Exam Preparation Hint</b>: Document structural algorithms notes (like Fisher's Discriminant metrics or Bayesian rules) to clear automated filter cycles easily.");
+            }
+
+            suggestions.forEach(function(tip) {
+                let li = document.createElement("li");
+                li.innerHTML = tip;
+                targetFeedbackList.appendChild(li);
+            });
+        }
+
+        // Helper framework checking and rendering transition layers
+        function updateField(elementId, value, isRealTime, isTriggered) {
+            const target = document.getElementById(elementId);
+            if (target.innerText !== value) {
+                target.innerText = value;
+                if (isRealTime && isTriggered) {
+                    target.classList.remove("live-pulse");
+                    void target.offsetWidth; // Trigger DOM reflow loop to reset transition state
+                    target.classList.add("live-pulse");
+                }
+            }
+        }
+
         function compileResumeData(event) {
             event.preventDefault();
-            alert("Parsing data matrix... Profile compiled into clean tracking algorithm standards successfully!");
+            hydrateProfileDataMatrix(true);
+        }
+
+        function executeCorporateExportLayout() {
+            evaluateAndSyncLayoutBlueprint(false);
+            window.print();
         }
     </script>
 </head>
-<body bgcolor="#f4f6f9" text="#222222">
+<body>
 
-    <header>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#dddddd">
-            <tr>
-                <td width="20%" align="left" valign="middle">
-                    <img src="logo.png" alt="Portal Logo" width="100">
-                </td>
-                <td width="60%" align="center" valign="middle">
-                    <h1><font color="#0f172a" face="Arial">SMART INTERVIEW PREPARATION PORTAL</font></h1>
-                    <h3><font color="#475569" face="Arial">Dynamic Profile Engine & Resume Builder</font></h3>
-                </td>
-                <td width="20%" align="right" valign="middle">
-                    <h3><font color="#1e3a8a" face="Arial">Krishna Priya</font></h3>
-                    <p><font face="Arial" size="2"><b>Register No:</b> 23ITXXX</font></p>
-                </td>
-            </tr>
-        </table>
+    <header class="no-print">
+        <div class="header-container">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <img src="logo.png" alt="SIP" width="55">
+                </div>
+                <div class="brand-title">
+                    <h1>SMART INTERVIEW PREPARATION PORTAL</h1>
+                    <h3>Dynamic Profile Engine & Resume Builder</h3>
+                </div>
+            </div>
+            <div class="user-badge">
+                <h3 id="uiHeaderName">Krishna Priya</h3>
+                <p>Register No: <span id="uiHeaderRegNo">23ITXXX</span></p>
+            </div>
+        </div>
     </header>
-    <br>
 
-    <nav>
-        <table width="100%" cellpadding="15" cellspacing="0" bgcolor="#0f172a" border="0">
-            <tr>
-                <td align="center" valign="middle">
-                    <a href="index.html"><font color="#ffffff" face="Arial">Home</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="index.html"><font color="#ffffff" face="Arial">Dashboard</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Mock Interviews</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Aptitude Tests</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="#"><font color="#ffffff" face="Arial">Coding Practice</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="resume.html"><font color="#3b82f6" face="Arial"><b>Resume Builder</b></font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="reports.html"><font color="#ffffff" face="Arial">Reports</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="about.html"><font color="#ffffff" face="Arial">About</font></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="contact.html"><font color="#ffffff" face="Arial">Contact</font></a>
-                </td>
-            </tr>
-        </table>
+    <nav class="no-print">
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="#">Mock Interviews</a>
+            <a href="#">Aptitude Tests</a>
+            <a href="#">Coding Practice</a>
+            <a href="resume.html" class="active">Resume Builder</a>
+            <a href="reports.html">Reports</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
     </nav>
-    <br>
 
-    <section>
-        <table width="100%" cellpadding="10" cellspacing="0" border="0">
-            <tr>
-                <td width="45%" valign="top">
-                    <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#cbd5e1">
-                        <tr bgcolor="#f8fafc">
-                            <td>
-                                <h3><font color="#0f172a" face="Arial">Profile Schema Input Parameters</font></h3>
-                                <font face="Arial" size="1" color="#64748b">Populate the target modules to restructure text data profiles into tracking algorithm layouts.</font>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <form onsubmit="compileResumeData(event)">
-                                    <table width="100%" cellpadding="6" cellspacing="0" border="0">
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Target Professional Title:</font></b></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="text" size="45" value="Associate Software Engineer / Application Architect" style="width:98%; padding:5px;"></td>
-                                        </tr>
-                                        <tr><td><br></td></tr>
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Core Technological Stacks (Comma Separated):</font></b></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="text" size="45" value="Java 8, Android SDK, SQLite, Firebase, Git" style="width:98%; padding:5px;"></td>
-                                        </tr>
-                                        <tr><td><br></td></tr>
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Primary Engineering Project Abstract:</font></b></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <textarea rows="4" style="width:98%; padding:5px;">Smart Expense Manager: Real-time transactional tracking system utilizing an asynchronous Firebase architecture, structured SQLite backends, and modular Java layouts to track performance indices securely.</textarea>
-                                            </td>
-                                        </tr>
-                                        <tr><td><br></td></tr>
-                                        <tr>
-                                            <td><b><font face="Arial" size="2">Academic Background Indices:</font></b></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="text" size="45" value="B.Tech Information Technology - CGPA: 8.5/10.0" style="width:98%; padding:5px;"></td>
-                                        </tr>
-                                        <tr><td><br></td></tr>
-                                        <tr>
-                                            <td align="center">
-                                                <input type="submit" value="🔄 Parse & Refresh Live Output Blueprint" style="padding: 12px 20px; background-color: #3b82f6; color: white; border: none; font-weight: bold; width: 100%; cursor: pointer;">
-                                                <br><br>
-                                                <input type="button" value="📥 Export Standard Corporate PDF Format" onclick="alert('Export system pipeline running... Format mapping confirmed.')" style="padding: 10px 20px; background-color: #10b981; color: white; border: none; font-weight: bold; width: 100%; cursor: pointer;">
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </form>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
+    <main class="workspace-grid">
+        <section class="control-section-panel no-print" style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Target Track Analytics Parameters</h3>
+                    <p>Specify target destination role profiles to evaluate technological capabilities gaps instantly.</p>
+                </div>
+                <div class="form-group">
+                    <label for="formJobTitle">Target Professional Title Focus:</label>
+                    <input type="text" id="formJobTitle" class="form-control" value="Associate Software Engineer / Application Architect">
+                </div>
+            </div>
 
-                <td width="55%" valign="top" style="padding-left: 15px;">
-                    <table width="100%" cellpadding="30" cellspacing="0" bgcolor="#ffffff" border="2" bordercolor="#0f172a">
-                        <tr>
-                            <td>
-                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                    <tr>
-                                        <td>
-                                            <h2><font color="#0f172a" face="Arial" size="5">KRISHNA PRIYA</font></h2>
-                                            <h4><font color="#475569" face="Arial">Associate Software Engineer / Application Architect</font></h4>
-                                        </td>
-                                        <td align="right" valign="top">
-                                            <font face="Arial" size="2" color="#475569">
-                                                support@smartinterview.com<br>
-                                                +91 9876543210<br>
-                                                Coimbatore, TN, India
-                                            </font>
-                                        </td>
-                                    </tr>
-                                </table>
-                                <hr color="#0f172a" size="2">
-                                <br>
+            <div class="improvement-box">
+                <div class="improvement-title">
+                    <span>⚠️</span> Target Domain Skill Gaps & Strategic Improvements
+                </div>
+                <ul class="improvement-list" id="uiImprovementFeedbackList">
+                    <li>Loading telemetry profile indices baseline audit loop...</li>
+                </ul>
+            </div>
 
-                                <h4><font color="#1e3a8a" face="Arial">I. REPOSITORIES & TECHNOLOGICAL EXPERTISE</font></h4>
-                                <table width="100%" cellpadding="6" cellspacing="0" bgcolor="#f8fafc" border="1" bordercolor="#e2e8f0">
-                                    <tr>
-                                        <td><font face="Courier New" size="2"><b>Languages & Platforms:</b> Java 8, SQL, Logic Programming, Android SDK</font></td>
-                                    </tr>
-                                    <tr>
-                                        <td><font face="Courier New" size="2"><b>Database Infrastructures:</b> SQLite, Firebase Cloud System Engines, Core Data Mappings</font></td>
-                                    </tr>
-                                </table>
-                                <br>
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3>Profile Schema Input Parameters</h3>
+                    <p>Modifications here will seamlessly project onto the right-side Live Corporate Resume Sheet.</p>
+                </div>
+                
+                <form onsubmit="compileResumeData(event)">
+                    <div class="form-group">
+                        <label for="formName">Candidate Full Name:</label>
+                        <input type="text" id="formName" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="formRegNo">Registration Index Key:</label>
+                        <input type="text" id="formRegNo" class="form-control">
+                    </div>
 
-                                <h4><font color="#1e3a8a" face="Arial">II. ACADEMIC GOVERNANCE TRACK RECORD</font></h4>
-                                <table width="100%" cellpadding="4" cellspacing="0" border="0">
-                                    <tr>
-                                        <td><b><font face="Arial" size="2">Bachelor of Technology — Information Technology</font></b></td>
-                                        <td align="right"><font face="Arial" size="2"><b>2024 - 2027</b></font></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2"><font face="Arial" size="2" color="#475569">Cumulative Grading Index Matrix Score: <b>8.5 CGPA</b> Passed System Parameters</font></td>
-                                    </tr>
-                                </table>
-                                <br>
+                    <div class="form-group">
+                        <label for="formEmail">Corporate Email Address:</label>
+                        <input type="text" id="formEmail" class="form-control">
+                    </div>
 
-                                <h4><font color="#1e3a8a" face="Arial">III. TECHNICAL ARCHITECTURES & PROJECTS</font></h4>
-                                <ul type="disc">
-                                    <li>
-                                        <b><font face="Arial" size="2" color="#0f172a">Smart Expense Manager Application Tier</font></b><br>
-                                        <font face="Arial" size="2" color="#475569">Built an end-to-end transaction manager app using Java 8 with modular SQLite DB helper matrices and push notification capabilities via Firebase structures.</font>
-                                    </li><br>
-                                    <li>
-                                        <b><font face="Arial" size="2" color="#0f172a">Library Registration Modules Stack</font></b><br>
-                                        <font face="Arial" size="2" color="#475569">Engineered search, registration, and user session tracking logic within isolated local data scopes with clean data input checking rules.</font>
-                                    </li>
-                                </ul>
-                            </td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </section>
-    <br>
+                    <div class="form-group">
+                        <label for="formPhone">Primary Telephony Link:</label>
+                        <input type="text" id="formPhone" class="form-control">
+                    </div>
 
-    <footer>
-        <table width="100%" cellpadding="20" cellspacing="0" bgcolor="#ffffff" border="1" bordercolor="#e2e8f0">
-            <tr>
-                <td align="center">
-                    <form action="index.html" method="get">
-                        <input type="submit" value="← Return to Command Dashboard Instance" style="padding: 12px 25px; font-weight: bold; background-color: #0f172a; color: white; border: none; cursor: pointer;">
-                    </form>
-                    <br>
-                    <p><font face="Arial" size="2">© 2026 Smart Interview Preparation Portal • Secure Profile Export Services</font></p>
-                    <p><font face="Arial" size="1" color="#64748b">Parser pipeline tracked and managed under token identity <b>Krishna Priya (23ITXXX)</b></font></p>
-                </td>
-            </tr>
-        </table>
+                    <div class="form-group">
+                        <label for="formTechStack">Core Technological Stacks (Comma Separated):</label>
+                        <input type="text" id="formTechStack" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="formProjectAbstract">Primary Engineering Project Abstract:</label>
+                        <textarea id="formProjectAbstract" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="formInternships">Industrial Internships Logs:</label>
+                        <textarea id="formInternships" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formAcademicDegree">Degree Program Blueprint:</label>
+                        <input type="text" id="formAcademicDegree" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="formAcademicCgpa">Cumulative Evaluation Vector (CGPA):</label>
+                        <input type="text" id="formAcademicCgpa" class="form-control">
+                    </div>
+                    
+                    <div class="btn-stack">
+                        <button type="submit" class="btn btn-primary">🔄 Force Hydrate from register.html Matrix</button>
+                        <button type="button" class="btn btn-success" onclick="executeCorporateExportLayout()">📥 Export Standard Corporate PDF Format</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="resume-presentation-sheet">
+            <div class="resume-main-sheet">
+                <div class="resume-header">
+                    <div class="resume-title">
+                        <h2 id="uiDocName">KRISHNA PRIYA</h2>
+                        <h4 id="uiDocTitle">Associate Software Engineer / Application Architect</h4>
+                    </div>
+                    <div class="resume-contact">
+                        <span id="uiDocEmail">support@smartinterview.com</span><br>
+                        <span id="uiDocPhone">+91 9876543210</span><br>
+                        <span>Coimbatore, TN, India</span>
+                    </div>
+                </div>
+
+                <div class="resume-section-title">I. REPOSITORIES & TECHNOLOGICAL EXPERTISE</div>
+                <table class="resume-table">
+                    <tr>
+                        <td><font face="Courier New" size="2"><b>Languages & Platforms:</b> <span id="uiDocSkillsRow">Java 8, SQL, Logic Programming, Android SDK</span></font></td>
+                    </tr>
+                    <tr>
+                        <td><font face="Courier New" size="2"><b>Database Infrastructures:</b> SQLite, Firebase Cloud System Engines, Core Data Mappings</font></td>
+                    </tr>
+                </table>
+
+                <div class="resume-section-title">II. ACADEMIC GOVERNANCE TRACK RECORD</div>
+                <div style="padding: 12px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 15px;">
+                    <div class="resume-academic-row">
+                        <b id="uiDocDegree" style="color: #0f172a;">Bachelor of Technology — Information Technology</b>
+                        <b style="color: #334155;">2024 - 2027</b>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                        Cumulative Grading Index Matrix Score: <b id="uiDocCgpa" style="color: var(--primary);">8.5 CGPA</b> Passed System Parameters
+                    </div>
+                </div>
+
+                <div class="resume-section-title">III. TECHNICAL ARCHITECTURES & PROJECTS</div>
+                <ul class="resume-list" type="disc">
+                    <li>
+                        <b style="color: #0f172a; font-size: 14px;">Primary Software Core Application Tier</b><br>
+                        <span id="uiDocProjectText" style="font-size: 13px; color: #475569; display: block; margin-top: 2px;">Built an end-to-end transaction manager app using Java 8 with modular SQLite DB helper matrices and push notification capabilities via Firebase structures.</span>
+                    </li>
+                    <li>
+                        <b style="color: #0f172a; font-size: 14px;">Industrial Internships & Practicums Portfolio</b><br>
+                        <span id="uiDocInternText" style="font-size: 13px; color: #475569; display: block; margin-top: 2px;">Engineered search, registration, and user session tracking logic within isolated local data scopes with clean data input checking rules.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="no-print">
+        <p>© 2026 Smart Interview Preparation Portal • Secure Profile Export Services</p>
+        <p style="font-size: 11px; margin-top: 5px; color: #94a3b8;">Parser pipeline tracked and managed under token identity: <b><span id="uiFooterSignature">Krishna Priya</span> (<span id="uiFooterRegNo">23ITXXX</span>)</b></p>
     </footer>
 
 </body>
